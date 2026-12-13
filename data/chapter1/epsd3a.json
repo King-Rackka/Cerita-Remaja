@@ -1,0 +1,99 @@
+{
+  "title": null,
+  "subtitle": null,
+  "background": "src/images/background/background-DepanSekolah-Pagi.png",
+  "next": "epsd_4",
+  "dialogs": [
+    {
+      "text": "Permisi kak, sorry kalo aku ganggu waktunya...",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Iya gapapa kok ... ada yang bisa aku bantu?",
+      "speaker": "Zafira",
+      "character": {
+        "src": "src/images/characters/Zafira/Zafira-(Terkejut-SeragamSekolah).png",
+        "position": "right",
+        "key": "zafira"
+      }
+    },
+    {
+      "text": "Kenalin aku Sandhi, murid baru di sekolah ini...",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Saya mau tanya, kalo ruang guru itu dimana ya?",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Ooohhhh... ruang guru ya.",
+      "speaker": "Zafira",
+      "character": {
+        "src": "src/images/characters/Zafira/Zafira-(Bertanya-SeragamSekolah).png",
+        "position": "right",
+        "key": "zafira"
+      }
+    },
+    {
+      "text": "Ruang guru ada di gedung sebelah kanan, kalo ruangannya ada dikanan, ada tulisannya juga kok...",
+      "speaker": "Zafira",
+      "character": {
+        "src": "src/images/characters/Zafira/Zafira-(Senyum-SeragamSekolah).png",
+        "position": "right",
+        "key": "zafira"
+      }
+    },
+    {
+      "text": "Oh, yang itu ya. Oke, makasih, kak.",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Iya sama sama, semoga betah di sekolah ini yaa...",
+      "speaker": "Zafira",
+      "character": {
+        "src": "src/images/characters/Zafira/Zafira-(Senyum-SeragamSekolah).png",
+        "position": "right",
+        "key": "zafira"
+      }
+    },
+    {
+      "text": "Hehehehe... Iya, aku duluan ya kak.",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "(Tersenyum ke arah mu sembari melambaikan tangan)",
+      "action": true,
+      "speaker": "Zafira",
+      "character": {
+        "src": "src/images/characters/Zafira/Zafira-(Senyum-SeragamSekolah).png",
+        "position": "right",
+        "key": "zafira"
+      }
+    }
+  ]
+}

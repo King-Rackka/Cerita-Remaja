@@ -1,0 +1,191 @@
+{
+  "title": null,
+  "subtitle": null,
+  "background": "src/images/background/background-DepanSekolah-Pagi.png",
+  "next": "epsd_4",
+  "dialogs": [
+    {
+      "text": "Permisi bang, sorry kalo ganggu waktunya.",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Iya santai aja, kenapa bro ?",
+      "speaker": "Yoga",
+      "character": {
+        "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+        "position": "right",
+        "key": "yoga"
+      }
+    },
+    {
+      "text": "Jadi, gw murid baru disini, gw mau nanya ruang guru di sebelah mana ?",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Ohh, ruang guru ...",
+      "speaker": "Yoga",
+      "character": {
+        "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+        "position": "right",
+        "key": "yoga"
+      }
+    },
+    {
+      "text": "Itu di gedung sebelah kanan. Masuk aja, ruangannya di sebelah kanan",
+      "speaker": "Yoga",
+      "character": {
+        "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+        "position": "right",
+        "key": "yoga"
+      }
+    },
+    {
+      "text": "Ohh disitu, ok  makasih bang. ",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Iya santai aja, BTW nama lu siapa ?",
+      "speaker": "Yoga",
+      "character": {
+        "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+        "position": "right",
+        "key": "yoga"
+      }
+    },
+    {
+      "text": "Nama gw Sandhi, Bang",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Ohh Sandhi, kenalin nama gua Yoga, murid paling tampan di SMK Harapan Bangsa :D",
+      "speaker": "Yoga",
+      "character": {
+        "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+        "position": "right",
+        "key": "yoga"
+      }
+    },
+    {
+      "text": "(Lumayan freak ya si Yoga ini)",
+      "action": true,
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "hehehe.. Iya salam kenal ya bang Yoga.",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Oh yah, lu dari jurusan mana bro ?",
+      "speaker": "Yoga",
+      "character": {
+        "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+        "position": "right",
+        "key": "yoga"
+      }
+    },
+    {
+      "text": "Gua dari jurusan PPLG (Pengembangan Perangkat Lunak dan Gim).",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Lah buset, kita sejurusan hahahaha",
+      "speaker": "Yoga",
+      "character": {
+        "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+        "position": "right",
+        "key": "yoga"
+      }
+    },
+    {
+      "text": "Keliatan juga sih dari muka lu itu, ada aura aura codingnya hahahaha ...",
+      "speaker": "Yoga",
+      "character": {
+        "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+        "position": "right",
+        "key": "yoga"
+      }
+    },
+    {
+      "text": "(Ya Tuhan baru hari pertama udah ketemu ama orang kayak gini)",
+      "action": true,
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Yaudah, lu ke ruang guru dulu aja. Jangan sampe nyasar ya.",
+      "speaker": "Yoga",
+      "character": {
+        "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+        "position": "right",
+        "key": "yoga"
+      }
+    },
+    {
+      "text": "Iya, makasih ya infonya",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Aman aja bro",
+      "speaker": "Yoga",
+      "character": {
+        "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+        "position": "right",
+        "key": "yoga"
+      }
+    },
+    {
+      "text": "(Melangkah pergi meninggalkan Yoga, menuju ke ruang guru)",
+      "action": true,
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    }
+  ]
+}

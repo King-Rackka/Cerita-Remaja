@@ -1,0 +1,130 @@
+{
+  "title": null,
+  "subtitle": null,
+  "background": "src/images/background/background-DepanSekolah-Pagi.png",
+  "dialogs": [
+    {
+      "text": "Hari pertama masuk sekolah baru pun tiba."
+    },
+    {
+      "text": "Kamu berdiri di depan gerbang sekolah, menyadari bahwa mulai hari ini, semuanya akan berbeda."
+    },
+    {
+      "text": "Di tempat ini, kamu akan membuka lembaran baru. Meninggalkan masa lalu, dan mencoba menjalani hari-hari yang belum pernah kamu bayangkan sebelumnya."
+    },
+    {
+      "text": "Percintaan, pertemanan, dan berbagai kejadian tak terduga akan perlahan mengisi hari-harimu."
+    },
+    {
+      "text": "Setiap pilihan yang kamu buat akan menentukan arah cerita—siapa yang akan mendekat, siapa yang akan menjauh. Semua tergantung padamu."
+    },
+    {
+      "text": "(Berjalan di depan gerbang sekolah)",
+      "action": true,
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Jadi ini sekolah SMK Harapan Bangsa ",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Gede juga nih sekolah ya ...",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Wajar sih, sekolah ini kan termasuk sekolah terkenal di Jakarta ",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Eh iya ... ruang kelas gw dimana ya ...",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Hhhhmmmm .... (Berpikir Sejenak)",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Ke ruang guru aja dulu dah, nanya kelas dimana sama ketemu ama kepala sekolah",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Tapi dimana ya ruang gurunya ... Tanya orang aja kali ya ...",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "(Menoleh ke sekitar, mencari seseorang untuk ditanyai.)",
+      "action": true,
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Nahh tuh ada orang, tanya ke dia aja lah...",
+      "choices": [
+        {
+          "label": "Nanya ke Cewek",
+          "next": "epsd_3a",
+          "flag": {
+            "route": "cewek"
+          }
+        },
+        {
+          "label": "Nanya ke cowok",
+          "next": "epsd_3b",
+          "flag": {
+            "route": "cowok"
+          }
+        }
+      ],
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    }
+  ]
+}

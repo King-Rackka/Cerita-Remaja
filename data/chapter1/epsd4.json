@@ -1,0 +1,189 @@
+{
+  "title": null,
+  "subtitle": null,
+  "background": "src/images/background/background-RuangGuru-Pagi.jpg",
+  "next": "epsd_5",
+  "dialogs": [
+    {
+      "text": "Ini dia ruang gurunya",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "(Berjalan ke pintu ruang guru, lalu mengetuk pintu dan menyapa guru yang ada di dalam)",
+      "action": true,
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Permisi bu, maaf mengganggu waktunya",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Iya, ada keperluan apa ya ?",
+      "speaker": "Ibu Siska",
+      "character": {
+        "src": "src/images/characters/Siska(Guru-TU)/Siska-(Senyum-SeragamGuru).png",
+        "position": "right",
+        "key": "siska"
+      }
+    },
+    {
+      "text": "Jadi saya murid baru Bu, nama saya Sandhi",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Saya ingin bertemu dengan Ibu Kepala Sekolah nya bu, untuk mengurus dokumen yang diperlukan",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Oh.. kamu murid pindahan dari Bandung itu ya ?",
+      "speaker": "Ibu Siska",
+      "character": {
+        "src": "src/images/characters/Siska(Guru-TU)/Siska-(SenyumTipis-SeragamGuru).png",
+        "position": "right",
+        "key": "siska"
+      }
+    },
+    {
+      "text": "Iya betul bu",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Kebetulan beliau ada rapat mendadak di luar kota.",
+      "speaker": "Ibu Siska",
+      "character": {
+        "src": "src/images/characters/Siska(Guru-TU)/Siska-(SenyumTipis-SeragamGuru).png",
+        "position": "right",
+        "key": "siska"
+      }
+    },
+    {
+      "text": "Kemungkinan baru kembali ke sekolah abis zuhur nanti.",
+      "speaker": "Ibu Siska",
+      "character": {
+        "src": "src/images/characters/Siska(Guru-TU)/Siska-(SenyumTipis-SeragamGuru).png",
+        "position": "right",
+        "key": "siska"
+      }
+    },
+    {
+      "text": "Beliau juga tadi bilang, kalo nanti ada anak baru yang ingin menemui beliau, beliau bilang ketemuannya setelah pulang sekolah aja.",
+      "speaker": "Ibu Siska",
+      "character": {
+        "src": "src/images/characters/Siska(Guru-TU)/Siska-(SenyumTipis-SeragamGuru).png",
+        "position": "right",
+        "key": "siska"
+      }
+    },
+    {
+      "text": "Oh, lagi rapat ya , ya sudah bu terima kasih atas informasinya",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Iya sama sama",
+      "speaker": "Ibu Siska",
+      "character": {
+        "src": "src/images/characters/Siska(Guru-TU)/Siska-(SenyumTipis-SeragamGuru).png",
+        "position": "right",
+        "key": "siska"
+      }
+    },
+    {
+      "text": "Kamu kelas sama jurusan mana ?",
+      "speaker": "Ibu Siska",
+      "character": {
+        "src": "src/images/characters/Siska(Guru-TU)/Siska-(SenyumTipis-SeragamGuru).png",
+        "position": "right",
+        "key": "siska"
+      }
+    },
+    {
+      "text": "Saya kelas 10B PPLG bu.",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Kamu udh tau belum kelasnya dimana ?",
+      "speaker": "Ibu Siska",
+      "character": {
+        "src": "src/images/characters/Siska(Guru-TU)/Siska-(SenyumTipis-SeragamGuru).png",
+        "position": "right",
+        "key": "siska"
+      }
+    },
+    {
+      "text": "Belum tau bu.",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Waduh, ya sudah saya antar ke kelasnya ya.",
+      "speaker": "Ibu Siska",
+      "character": {
+        "src": "src/images/characters/Siska(Guru-TU)/Siska-(SenyumTipis-SeragamGuru).png",
+        "position": "right",
+        "key": "siska"
+      }
+    },
+    {
+      "text": "Wah, terima kasih banyak bu, merepotkan sekali",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Tidak apa-apa, santai saja. Ayo ikut saya",
+      "speaker": "Ibu Siska",
+      "character": {
+        "src": "src/images/characters/Siska(Guru-TU)/Siska-(SenyumManis-SeragamGuru).png",
+        "position": "right",
+        "key": "siska"
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Chapter 1",
+  "subtitle": "Episode 1",
+  "background": "src/images/background/background-jalan-malam.png",
+  "next": "epsd_2",
+  "dialogs": [
+    {
+      "text": "Malam itu terasa lebih panjang dari biasanya. Jam dinding berdetak pelan, namun setiap detiknya seolah berjalan lambat."
+    },
+    {
+      "text": "Kamu terbaring menatap langit-langit kamar. Pikiranmu berisik, berusaha diredam, tapi justru semakin ramai di kepala."
+    },
+    {
+      "text": "Besok, kamu akan menjadi murid baru di SMK Harapan Bangsa, sebuah awal baru, atau setidaknya harapan untuk meninggalkan masa lalu."
+    },
+    {
+      "text": "Kamu tak tahu apa yang menunggumu di sana. Teman baru, lingkungan asing, atau hari-hari yang sama seperti sebelumnya."
+    },
+    {
+      "text": "Yang pasti, sekolah lamamu menyisakan masalah. Dan mungkin… sekolah baru ini adalah kesempatan kedua."
+    }
+  ]
+}

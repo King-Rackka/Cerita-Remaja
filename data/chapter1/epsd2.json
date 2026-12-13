@@ -1,0 +1,73 @@
+{
+  "title": null,
+  "subtitle": null,
+  "background": "src/images/background/background-kamar-sandhi.png",
+  "next": "epsd_3",
+  "dialogs": [
+    {
+      "text": "(Tiduran di kasur sambil melihat langit langit kamar...)",
+      "action": true,
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-BajuBiasa).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Besok hari pertama gua masuk sekolah baru ...",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-BajuBiasa).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Kira kira lingkungan sekolahnya kayak gimana ya ...",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-BajuBiasa).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Apakah lebih baik... atau malah lebih parah dari sekolah lama gw ya...",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-BajuBiasa).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Ah yaudahlah positif thinking aja, lagian cuman 2 tahun doang kok",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-BajuBiasa).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "Mending gw tidur sekarang daripada besok telat.",
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-BajuBiasa).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    },
+    {
+      "text": "(Mematikan lampu dan tidur)",
+      "action": true,
+      "speaker": "Sandhi",
+      "character": {
+        "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-BajuBiasa).png",
+        "position": "left",
+        "key": "sandhi"
+      }
+    }
+  ]
+}

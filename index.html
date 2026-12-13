@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cerita Remaja</title>
+    <link rel="stylesheet" href="src/css/output.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body class="h-full w-full">
+<div class="menu-shell">
+    <div class="menu-card" id="menuCard">
+
+        <div id="authView">
+            <h1 class="menu-title">Cerita Remaja</h1>
+            <p class="menu-subtitle" id="authSubtitle">Masuk untuk menyimpan progress ceritamu</p>
+
+            <div class="menu-error" id="authError"></div>
+
+            <input type="text" id="nameInput" class="menu-input" placeholder="Nama (khusus daftar)" style="display:none;">
+            <input type="email" id="emailInput" class="menu-input" placeholder="Email">
+            <input type="password" id="passwordInput" class="menu-input" placeholder="Password">
+
+            <button class="menu-btn-primary" id="submitAuthBtn">Masuk</button>
+
+            <div class="menu-divider">atau</div>
+
+            <div id="googleBtnContainer" style="display:flex; justify-content:center;"></div>
+
+            <p class="menu-switch">
+                <span id="switchText">Belum punya akun?</span>
+                <a id="switchLink">Daftar di sini</a>
+            </p>
+
+            <p class="menu-switch">
+                <a id="skipLoginLink">Lewati, main tanpa akun (progress cuma tersimpan di device ini)</a>
+            </p>
+        </div>
+
+        <div id="gameView" style="display:none;">
+            <div class="user-bar">
+                <span id="userGreeting">Halo!</span>
+                <a id="logoutLink" style="color:#a78bfa; cursor:pointer; font-size:0.85rem;">Keluar</a>
+            </div>
+            <h1 class="menu-title">Pilih Chapter</h1>
+            <p class="menu-subtitle">Cerita Sandhi, murid pindahan di SMK Harapan Bangsa</p>
+
+            <button class="menu-btn-primary" id="continueBtn" style="display:none; margin-bottom:1rem;">
+                Lanjutkan Cerita
+            </button>
+
+            <div class="chapter-grid" id="chapterGrid">
+                <div class="chapter-btn" data-chapter="1" data-episode="1">Episode 1</div>
+                <div class="chapter-btn" data-chapter="1" data-episode="2">Episode 2</div>
+                <div class="chapter-btn" data-chapter="1" data-episode="3">Episode 3</div>
+                <div class="chapter-btn" data-chapter="1" data-episode="3a">Episode 3A<br><small>(rute Cewek)</small></div>
+                <div class="chapter-btn" data-chapter="1" data-episode="3b">Episode 3B<br><small>(rute Cowok)</small></div>
+                <div class="chapter-btn" data-chapter="1" data-episode="4">Episode 4</div>
+                <div class="chapter-btn" data-chapter="1" data-episode="5">Episode 5</div>
+                <div class="chapter-btn" data-chapter="1" data-episode="6">Episode 6</div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="src/js/save.js"></script>
+<script src="src/js/auth.js"></script>
+<script>
+    let isRegisterMode = false;
+
+    const authView = document.getElementById('authView');
+    const gameView = document.getElementById('gameView');
+    const authError = document.getElementById('authError');
+    const nameInput = document.getElementById('nameInput');
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const submitAuthBtn = document.getElementById('submitAuthBtn');
+    const switchText = document.getElementById('switchText');
+    const switchLink = document.getElementById('switchLink');
+    const authSubtitle = document.getElementById('authSubtitle');
+
+    function showError(msg) {
+        authError.textContent = msg;
+        authError.style.display = 'block';
+    }
+
+    function toggleMode() {
+        isRegisterMode = !isRegisterMode;
+        nameInput.style.display = isRegisterMode ? 'block' : 'none';
+        submitAuthBtn.textContent = isRegisterMode ? 'Daftar' : 'Masuk';
+        authSubtitle.textContent = isRegisterMode ? 'Buat akun baru' : 'Masuk untuk menyimpan progress ceritamu';
+        switchText.textContent = isRegisterMode ? 'Sudah punya akun?' : 'Belum punya akun?';
+        switchLink.textContent = isRegisterMode ? 'Masuk di sini' : 'Daftar di sini';
+        authError.style.display = 'none';
+    }
+
+    switchLink.addEventListener('click', toggleMode);
+
+    submitAuthBtn.addEventListener('click', async () => {
+        authError.style.display = 'none';
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!email || !password) {
+            showError('Email dan password wajib diisi.');
+            return;
+        }
+
+        const result = isRegisterMode
+            ? await VNAuth.registerWithEmail(email, password, nameInput.value.trim())
+            : await VNAuth.loginWithEmail(email, password);
+
+        if (!result.ok) {
+            showError(result.error || 'Terjadi kesalahan.');
+            return;
+        }
+        showGameView();
+    });
+
+    document.getElementById('skipLoginLink').addEventListener('click', () => {
+        showGameView(true);
+    });
+
+    document.getElementById('logoutLink').addEventListener('click', async () => {
+        await VNAuth.logout();
+        window.location.reload();
+    });
+
+    function showGameView(guest = false) {
+        authView.style.display = 'none';
+        gameView.style.display = 'block';
+
+        const user = VNAuth.getUser();
+        document.getElementById('userGreeting').textContent = guest
+            ? 'Main sebagai tamu'
+            : `Halo, ${user?.name || user?.email || 'Pemain'}!`;
+
+        const lastEpisode = VNSave.getLastEpisode();
+        const continueBtn = document.getElementById('continueBtn');
+        if (lastEpisode) {
+            continueBtn.style.display = 'block';
+            continueBtn.addEventListener('click', () => {
+                window.location.href = `play.html?chapter=1&episode=${lastEpisode.replace('epsd_', '')}`;
+            });
+        }
+    }
+
+    document.querySelectorAll('.chapter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const { chapter, episode } = btn.dataset;
+            window.location.href = `play.html?chapter=${chapter}&episode=${episode}`;
+        });
+    });
+
+    window.addEventListener('load', () => {
+        if (window.google && google.accounts) {
+            google.accounts.id.initialize({
+                client_id: '980298847644-0dgqaledk3kbdsnh9bidfppglvq4sns6.apps.googleusercontent.com',
+                callback: handleGoogleCredential
+            });
+            google.accounts.id.renderButton(
+                document.getElementById('googleBtnContainer'),
+                { theme: 'filled_black', size: 'large', shape: 'pill' }
+            );
+        }
+    });
+
+    // ===== Cek sesi saat halaman dibuka =====
+    (async () => {
+        await VNAuth.refreshSession();
+        if (VNAuth.isLoggedIn()) {
+            showGameView();
+        }
+    })();
+</script>
+</body>
+</html>

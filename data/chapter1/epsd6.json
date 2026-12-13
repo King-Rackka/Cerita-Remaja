@@ -1,0 +1,797 @@
+{
+  "title": null,
+  "subtitle": null,
+  "background": "src/images/background/background-RuangKelas-Pagi.jpg",
+  "start": "initial",
+  "scenes": {
+    "initial": [
+      {
+        "text": "Nah, ini kelasmu, kelas 10B PPLG",
+        "speaker": "Ibu Siska",
+        "character": {
+          "src": "src/images/characters/Siska(Guru-TU)/Siska-(Senyum-SeragamGuru).png",
+          "position": "right",
+          "key": "siska"
+        }
+      },
+      {
+        "text": "Sekarang lagi pelajaran Bahasa Indonesia sama Pak Rizki",
+        "speaker": "Ibu Siska",
+        "character": {
+          "src": "src/images/characters/Siska(Guru-TU)/Siska-(SenyumManis-SeragamGuru).png",
+          "position": "right",
+          "key": "siska"
+        }
+      },
+      {
+        "text": "Baik Bu Siska, terima kasih banyak ya",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Oke, ibu tinggal dulu ya. Semangat ya hari pertamanya.",
+        "speaker": "Ibu Siska",
+        "character": {
+          "src": "src/images/characters/Siska(Guru-TU)/Siska-(SenyumManis-SeragamGuru).png",
+          "position": "right",
+          "key": "siska"
+        }
+      },
+      {
+        "text": "(Pergi meninggalkan Sandhi di depan kelas nya)",
+        "action": true,
+        "speaker": "Ibu Siska",
+        "character": {
+          "src": "src/images/characters/Siska(Guru-TU)/Siska-(Senyum-SeragamGuru).png",
+          "position": "right",
+          "key": "siska"
+        }
+      },
+      {
+        "text": "(Berdiri didepan pintu kelas, lalu mengetuk pintu kelas)",
+        "action": true,
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Iya silahkan masuk",
+        "speaker": "Pak Rizki",
+        "character": {
+          "src": "src/images/characters/Rizki(Guru-BI)/Rizki-(Senyum-SeragamGuru).png",
+          "position": "right",
+          "key": "rizki"
+        }
+      },
+      {
+        "text": "(Membuka pintu kelas, lalu masuk ke dalam kelas)",
+        "action": true,
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Permisi pak, maaf mengganggu waktu pembelajaran",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Saya murid baru di kelas ini pak, pindahan dari Bandung",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Oh murid baru ya, Silakan perkenalkan diri dulu ke teman-temanmu",
+        "speaker": "Pak Rizki",
+        "character": {
+          "src": "src/images/characters/Rizki(Guru-BI)/Rizki-(Senyum-SeragamGuru).png",
+          "position": "right",
+          "key": "rizki"
+        }
+      },
+      {
+        "text": "Baik Pak",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Assalamualaikum selamat pagi semuanya",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Perkenalkan nama aku Sandhi Pangestu, kalian bisa memanggil aku Sandhi aja",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Sebelumnya saya pindahan dari Bandung, dan sekarang saya tinggal di Jakarta",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Salam kenal semuanya, mohon bantuannya ya",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Terima kasih nak Sandhi atas perkenalannya.",
+        "speaker": "Pak Rizki",
+        "character": {
+          "src": "src/images/characters/Rizki(Guru-BI)/Rizki-(Senyum-SeragamGuru).png",
+          "position": "right",
+          "key": "rizki"
+        }
+      },
+      {
+        "text": "Sekarang kamu bisa duduk ya. Ada dua bangku kosong bebas kamu mau duduk dimana.",
+        "speaker": "Pak Rizki",
+        "character": {
+          "src": "src/images/characters/Rizki(Guru-BI)/Rizki-(Senyum-SeragamGuru).png",
+          "position": "right",
+          "key": "rizki"
+        }
+      },
+      {
+        "text": "(Duduk dimana ya...)",
+        "action": true,
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        },
+        "choices": [
+          {
+            "label": "Duduk di sebelah cowok",
+            "next": "__scene:routeZafiraChooseYoga",
+            "condNext": [
+              {
+                "when": {
+                  "route": "cowok"
+                },
+                "next": "__scene:routeYogaAutoDuduk"
+              }
+            ]
+          },
+          {
+            "label": "Duduk di sebelah cewek",
+            "next": "__scene:routeZafiraChooseKeysha"
+          }
+        ]
+      }
+    ],
+    "routeZafiraChooseYoga": [
+      {
+        "text": "(Duduk sama dia aja deh, orangnya santai kayaknya)",
+        "action": true,
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Saya duduk di sana aja pak",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Oke, silahkan",
+        "speaker": "Pak Rizki",
+        "character": {
+          "src": "src/images/characters/Rizki(Guru-BI)/Rizki-(Senyum-SeragamGuru).png",
+          "position": "right",
+          "key": "rizki"
+        }
+      },
+      {
+        "text": "(Berjalan menuju mejanya yang berada di sebelah Yoga)",
+        "action": true,
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Halo, gua Sandhi... gua duduk sebelah lu ya",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Wah ada anak baru! Gue Yoga, salam kenal ya bro",
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      },
+      {
+        "text": "Iya salam kenal juga",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Lu dari Bandung kan tadi, gimana enak kagak di Jakarta?",
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      },
+      {
+        "text": "Enak sih, cuman belum banyak tempat gua datengin",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Ohh gitu, selow be",
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      },
+      {
+        "text": "Nanti gua bakal tunjukin tempat tempat yang asik di Jakarta ini",
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      },
+      {
+        "text": "Hehhehe, iya thanks Yog",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "(Mengangkat jempol) Sipp...",
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      },
+      {
+        "text": "Oke anak-anak, perhatikan ke depan ya",
+        "speaker": "Pak Rizki",
+        "character": {
+          "src": "src/images/characters/Rizki(Guru-BI)/Rizki-(Senyum-SeragamGuru).png",
+          "position": "right",
+          "key": "rizki"
+        }
+      },
+      {
+        "text": "Sekarang buka buku kalian halaman 67",
+        "speaker": "Pak Rizki",
+        "character": {
+          "src": "src/images/characters/Rizki(Guru-BI)/Rizki-(Senyum-SeragamGuru).png",
+          "position": "right",
+          "key": "rizki"
+        }
+      },
+      {
+        "text": "Eh bro, ntar istirahat pertama gua ajakin ke kantin ye",
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      },
+      {
+        "text": "Boleh aja",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Eh tapi lu jangan kaget ye nanti",
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      },
+      {
+        "text": "Kantin sekolah kita tuh suka rame banget, berebutan tempat duduk",
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      },
+      {
+        "text": "Wah gitu ya...",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Santai, ikut gue aja nanti. Gua udah tau strateginya",
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      },
+      {
+        "text": "Yaudah gua, ngikut aja",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      }
+    ],
+    "routeZafiraChooseKeysha": [
+      {
+        "text": "(Duduk sama cewek itu aja deh)",
+        "action": true,
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Saya duduk di sana aja pak",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Oke, silahkan",
+        "speaker": "Pak Rizki",
+        "character": {
+          "src": "src/images/characters/Rizki(Guru-BI)/Rizki-(Senyum-SeragamGuru).png",
+          "position": "right",
+          "key": "rizki"
+        }
+      },
+      {
+        "text": "(Berjalan menuju mejanya itu)",
+        "action": true,
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Halo, gua Sandhi... gua duduk sebelah lu ya",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Iya..., duduk aja gapapa",
+        "speaker": "Keysha",
+        "character": {
+          "src": "src/images/characters/Keysha/Keysha-(Malu-SeragamSekolah).png",
+          "position": "right",
+          "key": "keysha"
+        }
+      },
+      {
+        "text": "Kenalin... nama aku Keysha, salam kenal ya",
+        "speaker": "Keysha",
+        "character": {
+          "src": "src/images/characters/Keysha/Keysha-(Malu-SeragamSekolah).png",
+          "position": "right",
+          "key": "keysha"
+        }
+      },
+      {
+        "text": "Salam kenal juga",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "(Wajahnya sedikit memerah, kembali fokus ke bukunya)",
+        "action": true,
+        "speaker": "Keysha",
+        "character": {
+          "src": "src/images/characters/Keysha/Keysha-(Malu-SeragamSekolah).png",
+          "position": "right",
+          "key": "keysha"
+        }
+      },
+      {
+        "text": "Kamu suka baca buku ya",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "E-eh... iya, aku emang suka baca",
+        "speaker": "Keysha",
+        "character": {
+          "src": "src/images/characters/Keysha/Keysha-(Malu-SeragamSekolah).png",
+          "position": "right",
+          "key": "keysha"
+        }
+      },
+      {
+        "text": "ohhh, suka baca buku kayak apa?",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Lumayan banyak sih, salah satunya novel yang aku lagi baca",
+        "speaker": "Keysha",
+        "character": {
+          "src": "src/images/characters/Keysha/Keysha-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "keysha"
+        }
+      },
+      {
+        "text": "Atau kadang aku baca buku tentang programming gitu",
+        "speaker": "Keysha",
+        "character": {
+          "src": "src/images/characters/Keysha/Keysha-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "keysha"
+        }
+      },
+      {
+        "text": "M-mungkin kedengerannya membosankan ya...",
+        "speaker": "Keysha",
+        "character": {
+          "src": "src/images/characters/Keysha/Keysha-(Malu-SeragamSekolah).png",
+          "position": "right",
+          "key": "keysha"
+        }
+      },
+      {
+        "text": "Gak juga kok, malah menurut gua itu keren",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Apalagi ada cewek yang suka sama codingan",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Hehehe… makasih ya",
+        "speaker": "Keysha",
+        "character": {
+          "src": "src/images/characters/Keysha/Keysha-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "keysha"
+        }
+      },
+      {
+        "text": "(Tersenyum kecil, tapi masih terlihat malu)",
+        "action": true,
+        "speaker": "Keysha",
+        "character": {
+          "src": "src/images/characters/Keysha/Keysha-(Malu-SeragamSekolah).png",
+          "position": "right",
+          "key": "keysha"
+        }
+      },
+      {
+        "text": "Iya",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Oke anak-anak, perhatikan ke depan ya",
+        "speaker": "Pak Rizki",
+        "character": {
+          "src": "src/images/characters/Rizki(Guru-BI)/Rizki-(Senyum-SeragamGuru).png",
+          "position": "right",
+          "key": "rizki"
+        }
+      },
+      {
+        "text": "Sekarang buka buku kalian halaman 67",
+        "speaker": "Pak Rizki",
+        "character": {
+          "src": "src/images/characters/Rizki(Guru-BI)/Rizki-(Bertanya-SeragamGuru).png",
+          "position": "right",
+          "key": "rizki"
+        }
+      },
+      {
+        "text": "(Berbisik) Eh... kamu udah punya bukunya kan?",
+        "speaker": "Keysha",
+        "character": {
+          "src": "src/images/characters/Keysha/Keysha-(Bertanya-SeragamSekolah).png",
+          "position": "right",
+          "key": "keysha"
+        }
+      },
+      {
+        "text": "Udah kok",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "K-kalau ada yang nggak ngerti, tanya aja ke aku ya...",
+        "speaker": "Keysha",
+        "character": {
+          "src": "src/images/characters/Keysha/Keysha-(Malu-SeragamSekolah).png",
+          "position": "right",
+          "key": "keysha"
+        }
+      },
+      {
+        "text": "Siap, makasih Keysha",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "(Mengangguk kecil, wajahnya sedikit merah lagi)",
+        "action": true,
+        "speaker": "Keysha",
+        "character": {
+          "src": "src/images/characters/Keysha/Keysha-(Malu-SeragamSekolah).png",
+          "position": "right",
+          "key": "keysha"
+        }
+      }
+    ],
+    "routeYogaAutoDuduk": [
+      {
+        "text": "Bro duduk sebelah gua ae sini",
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      },
+      {
+        "text": "(Astaga, kenapa satu kelas ama anak ini dah)",
+        "action": true,
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "(Yaudahlah sama dia aja, cuman dia doang yang gua kenal)",
+        "action": true,
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Saya sebelah Yoga aja pak",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Yah sudah, silahkan duduk Sandhi",
+        "speaker": "Pak Rizki",
+        "character": {
+          "src": "src/images/characters/Rizki(Guru-BI)/Rizki-(Senyum-SeragamGuru).png",
+          "position": "right",
+          "key": "rizki"
+        }
+      },
+      {
+        "text": "Baik pak, terima kasih",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "(Berjalan menuju mejanya yang berada di sebelah Yoga)",
+        "action": true,
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Wih gila ketemu lagi kita ye",
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      },
+      {
+        "text": "Ngapa kagak ngomong tadi kalo kita sekelas",
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      },
+      {
+        "text": "Biar langsung gua anter ke kelas",
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      },
+      {
+        "text": "Hehehe… gak tau juga gua kalo kita sekelas",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "Yaudah santai, nanti abis pelajaran gimana kalo kita ke kantin",
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      },
+      {
+        "text": "Ntar gua ajak lu keliling juga, biar kagak kesesat nanti",
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      },
+      {
+        "text": "Boleh, thanks ya",
+        "speaker": "Sandhi",
+        "character": {
+          "src": "src/images/characters/Sandhi/Sandhi-(Senyum-SeragamSekolah).png",
+          "position": "left",
+          "key": "sandhi"
+        }
+      },
+      {
+        "text": "(Mengangkat jempol) Sipp...",
+        "action": true,
+        "speaker": "Yoga",
+        "character": {
+          "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
+          "position": "right",
+          "key": "yoga"
+        }
+      }
+    ]
+  },
+  "next": "epsd_7"
+}

@@ -1,0 +1,568 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+@import "tailwindcss";
+
+/* =========================================================
+   VN ENGINE — shared styles untuk semua episode
+   Semua ukuran pakai clamp() supaya otomatis nyesuain
+   dari HP kecil (360px) sampai desktop lebar (1920px+)
+   tanpa perlu media query terpisah tiap file.
+   ========================================================= */
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* ─── Background layer ─── */
+.vn-bg {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: 0;
+    animation: vnFadeIn 1.5s ease-in-out forwards;
+}
+
+.vn-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+}
+
+@keyframes vnFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ─── Fullscreen fade to black (transisi antar episode) ─── */
+.vn-fade-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: black;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.9s ease-in-out;
+}
+
+.vn-fade-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+/* ─── Chapter/Episode title card (muncul lalu hilang) ─── */
+.vn-chapter-card {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 30;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 1rem;
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(2rem, 6vw, 4rem);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transform: translate(-50%, -40%);
+    text-align: center;
+    max-width: 90vw;
+}
+
+.vn-chapter-card.play {
+    animation: vnChapterShow 1s ease-out forwards, vnChapterHide 1s ease-in 2.2s forwards;
+}
+
+@keyframes vnChapterShow {
+    to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+@keyframes vnChapterHide {
+    to { opacity: 0; transform: translate(-50%, -60%); visibility: hidden; }
+}
+
+.vn-chapter-title {
+    color: white;
+    font-size: clamp(1.75rem, 6vw, 3.75rem);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.9);
+}
+
+.vn-chapter-subtitle {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: clamp(1.1rem, 3vw, 1.875rem);
+    font-weight: 600;
+    margin-top: 0.75rem;
+    text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.9);
+}
+
+/* ─── Character sprite ─── */
+.vn-char {
+    position: fixed;
+    bottom: clamp(14vh, 22vh, 26vh);
+    z-index: 10;
+    height: clamp(220px, 48vh, 620px);
+    max-height: 60vh;
+    width: auto;
+    filter: drop-shadow(0 20px 30px rgba(0,0,0,0.5));
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+}
+
+.vn-char.show { opacity: 1; }
+.vn-char.left  { left: clamp(1rem, 8vw, 10rem); }
+.vn-char.right { right: clamp(1rem, 8vw, 10rem); }
+.vn-char.center { left: 50%; transform: translateX(-50%); }
+.vn-char.center.show { transform: translateX(-50%) translateY(0); }
+
+/* Circle-frame variant (dipakai di beberapa scene close-up) */
+.vn-char-frame {
+    position: fixed;
+    left: 50%;
+    top: clamp(8%, 12%, 15%);
+    transform: translateX(-50%);
+    width: clamp(160px, 30vw, 320px);
+    height: clamp(160px, 30vw, 320px);
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid rgba(255,255,255,0.25);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    z-index: 10;
+}
+
+.vn-char-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+/* ─── Name tag ─── */
+.vn-name-tag {
+    position: absolute;
+    top: -1.1rem;
+    left: clamp(1.5rem, 4vw, 2.5rem);
+    background: rgba(0, 0, 0, 0.8);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 0.5rem;
+    padding: 0.35rem 1.1rem;
+    color: white;
+    font-weight: 700;
+    font-size: clamp(0.85rem, 2vw, 1.05rem);
+    letter-spacing: 0.03em;
+}
+
+/* ─── Fixed centered container ─── */
+.vn-container {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(0.75rem, 3vw, 2rem);
+    z-index: 10;
+}
+
+/* ─── Dialog group: circle portrait + bubble side by side ─── */
+.vn-dialog-group {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(0.75rem, 2.5vw, 1.875rem);
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    width: 100%;
+    max-width: 1250px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+@media (min-width: 900px) {
+    .vn-dialog-group {
+        flex-wrap: nowrap;
+    }
+}
+
+.vn-dialog-group.show { opacity: 1; transform: translateY(0); }
+.vn-dialog-group.hide { opacity: 0; transform: translateY(20px); }
+
+@media (min-width: 900px) {
+    .vn-dialog-group.reverse { flex-direction: row-reverse; }
+}
+
+/* ─── Circular character portrait ─── */
+.vn-portrait {
+    width: clamp(130px, 24vw, 320px);
+    height: clamp(130px, 24vw, 320px);
+    border-radius: 50%;
+    border: clamp(3px, 0.7vw, 6px) solid white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    background-color: #555;
+}
+
+.vn-portrait img {
+    width: 70%;
+    height: 105%;
+    object-fit: cover;
+    object-position: center bottom;
+    position: relative;
+    top: 5%;
+}
+
+/* ─── Kolom pembungkus bubble + choices, biar pilihan sejajar lebar bubble ─── */
+.vn-bubble-col {
+    display: flex;
+    flex-direction: column;
+    width: min(94vw, 780px);
+}
+
+/* ─── Speech bubble ─── */
+.vn-bubble {
+    position: relative;
+    padding: clamp(1.1rem, 3vw, 1.75rem);
+    border: clamp(3px, 0.8vw, 6px) solid darkblue;
+    border-radius: clamp(0.9rem, 2.2vw, 1.5rem);
+    background: white;
+    width: 100%;
+    min-height: clamp(100px, 18vh, 150px);
+}
+
+.vn-bubble-name {
+    position: absolute;
+    top: clamp(-2.2rem, -6vw, -1.75rem);
+    right: 1.1rem;
+    background: darkblue;
+    color: white;
+    padding: 0.3rem 1.1rem;
+    border-radius: 1.25rem;
+    font-size: clamp(0.7rem, 1.8vw, 0.875rem);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.vn-dialog-group.reverse .vn-bubble-name {
+    left: 1.1rem;
+    right: auto;
+}
+
+.vn-bubble::before {
+    content: '';
+    position: absolute;
+    left: -1.1rem;
+    top: 2.2rem;
+    border-width: 0.6rem 1.1rem 0.6rem 0;
+    border-style: solid;
+    border-color: transparent darkblue transparent transparent;
+}
+
+.vn-dialog-group.reverse .vn-bubble::before {
+    left: auto;
+    right: -1.1rem;
+    border-width: 0.6rem 0 0.6rem 1.1rem;
+    border-color: transparent transparent transparent darkblue;
+}
+
+.vn-bubble-text {
+    color: #1a1a1a;
+    font-size: clamp(1rem, 2.6vw, 1.3rem);
+    line-height: 1.6;
+    min-height: clamp(2.5rem, 6vh, 3.5rem);
+}
+
+.vn-bubble-text.vn-action {
+    font-style: italic;
+    color: #444;
+}
+
+.vn-cursor {
+    display: inline-block;
+    width: 3px;
+    height: 1.1em;
+    background-color: #1a1a1a;
+    margin-left: 3px;
+    vertical-align: middle;
+    animation: vnBlink 0.7s infinite;
+}
+
+@keyframes vnBlink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+}
+
+.vn-next {
+    margin-top: 0.6rem;
+    opacity: 0;
+    color: #555;
+    font-size: clamp(0.75rem, 1.8vw, 0.9rem);
+    cursor: pointer;
+}
+
+.vn-next.show { animation: vnFadeIn 0.4s ease-in forwards; }
+
+/* ─── Choice buttons (percabangan cerita) ─── */
+.vn-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: clamp(0.75rem, 2vh, 1.5rem);
+    width: 100%;
+    opacity: 0;
+    transform: translateY(30px);
+    pointer-events: none;
+}
+
+.vn-choices.show {
+    animation: vnChoiceSlideUp 0.7s ease-out forwards;
+    pointer-events: auto;
+}
+
+@keyframes vnChoiceSlideUp {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (min-width: 640px) {
+    .vn-choices { flex-direction: row; justify-content: center; }
+}
+
+.vn-choice-btn {
+    flex: 1;
+    padding: clamp(0.8rem, 2.2vw, 1.15rem) clamp(1rem, 2.8vw, 1.5rem);
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 3px solid darkblue;
+    border-radius: 0.85rem;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(0.85rem, 2.1vw, 1rem);
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: background 0.3s ease, color 0.3s ease, transform 0.1s ease;
+}
+
+.vn-choice-btn:hover { background: white; color: #1a1a1a; }
+.vn-choice-btn:active { transform: scale(0.98); }
+
+/* ─── Warna per karakter (samain dengan project asli) ─── */
+.vn-char-sandhi .vn-portrait { background-color: #0097b2; }
+.vn-char-sandhi .vn-bubble, .vn-char-sandhi .vn-bubble-name { border-color: #0097b2; }
+.vn-char-sandhi .vn-bubble-name { background: #0097b2; }
+.vn-char-sandhi .vn-bubble::before { border-color: transparent #0097b2 transparent transparent; }
+.vn-char-sandhi.reverse .vn-bubble::before,
+.vn-dialog-group.reverse.vn-char-sandhi .vn-bubble::before { border-color: transparent transparent transparent #0097b2; }
+
+.vn-char-siska .vn-portrait { background-color: #ec407a; }
+.vn-char-siska .vn-bubble { border-color: #d81b60; }
+.vn-char-siska .vn-bubble-name { background: #d81b60; }
+.vn-char-siska .vn-bubble::before { border-color: transparent #d81b60 transparent transparent; }
+
+.vn-char-zafira .vn-portrait { background-color: #ff69b4; }
+.vn-char-zafira .vn-bubble { border-color: #f884dc; }
+.vn-char-zafira .vn-bubble-name { background: #f884dc; }
+.vn-char-zafira .vn-bubble::before { border-color: transparent #f884dc transparent transparent; }
+
+.vn-char-yoga .vn-portrait { background-color: #2962ff; }
+.vn-char-yoga .vn-bubble { border-color: #0d47a1; }
+.vn-char-yoga .vn-bubble-name { background: #0d47a1; }
+.vn-char-yoga .vn-bubble::before { border-color: transparent #0d47a1 transparent transparent; }
+
+.vn-char-keysha .vn-portrait { background-color: #ce93d8; }
+.vn-char-keysha .vn-bubble { border-color: #ba68c8; }
+.vn-char-keysha .vn-bubble-name { background: #ba68c8; }
+.vn-char-keysha .vn-bubble::before { border-color: transparent #ba68c8 transparent transparent; }
+
+.vn-char-rizki .vn-portrait { background-color: #8d6e63; }
+.vn-char-rizki .vn-bubble { border-color: #6d4c41; }
+.vn-char-rizki .vn-bubble-name { background: #6d4c41; }
+.vn-char-rizki .vn-bubble::before { border-color: transparent #6d4c41 transparent transparent; }
+
+/* Mode reverse (portrait di kanan): balik arah & warna panah bubble buat semua karakter */
+.vn-dialog-group.reverse.vn-char-siska .vn-bubble::before { border-color: transparent transparent transparent #d81b60; }
+.vn-dialog-group.reverse.vn-char-zafira .vn-bubble::before { border-color: transparent transparent transparent #f884dc; }
+.vn-dialog-group.reverse.vn-char-yoga .vn-bubble::before { border-color: transparent transparent transparent #0d47a1; }
+.vn-dialog-group.reverse.vn-char-keysha .vn-bubble::before { border-color: transparent transparent transparent #ba68c8; }
+.vn-dialog-group.reverse.vn-char-rizki .vn-bubble::before { border-color: transparent transparent transparent #6d4c41; }
+
+.vn-bubble::before {
+    border-width: 0.6rem 1.1rem 0.6rem 0 !important;
+}
+
+/* Narasi (tanpa karakter/portrait) tetap style kotak polos di tengah */
+.vn-narration-box {
+    width: min(92vw, 900px);
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 1rem;
+    padding: clamp(1.25rem, 3vw, 2rem) clamp(1.5rem, 4vw, 2.5rem);
+    text-align: center;
+}
+
+.vn-narration-box .vn-bubble-text { color: white; }
+.vn-narration-box .vn-next { color: rgba(255,255,255,0.75); text-align: center; }
+.vn-narration-box::before { display: none; }
+.vn-narration-box .vn-bubble-name { display: none !important; }
+
+/* =========================================================
+   HALAMAN MENU / AUTH — responsive, dipakai di index.html
+   ========================================================= */
+
+.menu-shell {
+    min-height: 100vh;
+    width: 100%;
+    background: linear-gradient(160deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(1rem, 4vw, 3rem);
+}
+
+.menu-card {
+    width: 100%;
+    max-width: 480px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1.25rem;
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+    backdrop-filter: blur(10px);
+}
+
+.menu-title {
+    color: white;
+    font-size: clamp(1.5rem, 5vw, 2rem);
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 0.5rem;
+}
+
+.menu-subtitle {
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    margin-bottom: 1.5rem;
+}
+
+.menu-input {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.85rem;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 0.6rem;
+    color: white;
+    font-size: clamp(0.9rem, 2vw, 1rem);
+    box-sizing: border-box;
+}
+
+.menu-input::placeholder { color: rgba(255,255,255,0.4); }
+
+.menu-btn-primary {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: none;
+    border-radius: 0.6rem;
+    color: white;
+    font-weight: 700;
+    font-size: clamp(0.9rem, 2vw, 1rem);
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.menu-btn-primary:hover { opacity: 0.9; }
+
+.menu-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.25rem 0;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.8rem;
+}
+
+.menu-divider::before, .menu-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.15);
+}
+
+.menu-switch {
+    text-align: center;
+    margin-top: 1rem;
+    color: rgba(255,255,255,0.6);
+    font-size: clamp(0.8rem, 2vw, 0.9rem);
+}
+
+.menu-switch a { color: #a78bfa; cursor: pointer; font-weight: 600; }
+
+.menu-error {
+    background: rgba(239,68,68,0.15);
+    border: 1px solid rgba(239,68,68,0.4);
+    color: #fca5a5;
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.5rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.85rem;
+    display: none;
+}
+
+/* Grid chapter/episode select */
+.chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.chapter-btn {
+    padding: 1rem 0.75rem;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 0.75rem;
+    color: white;
+    text-align: center;
+    font-weight: 600;
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.chapter-btn:hover {
+    background: rgba(255,255,255,0.12);
+    transform: translateY(-2px);
+}
+
+.user-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    color: white;
+    font-size: 0.9rem;
+}
+
+.user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}

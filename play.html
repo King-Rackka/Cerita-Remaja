@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cerita Remaja</title>
+    <link rel="stylesheet" href="src/css/output.css">
+</head>
+<body class="h-full w-full">
+
+    <div id="vnLoading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:white;font-family:sans-serif;background:#000;z-index:1;">
+        Memuat episode...
+    </div>
+
+    <div class="vn-fade-overlay" id="vnFade"></div>
+
+    <div id="vnBg"></div>
+
+    <div class="vn-chapter-card" id="vnChapterCard">
+        <h1 class="vn-chapter-title" id="vnChapterTitle"></h1>
+        <p class="vn-chapter-subtitle" id="vnChapterSubtitle"></p>
+    </div>
+
+    <div class="vn-container">
+        <div class="vn-dialog-group" id="vnDialogGroup">
+            <div class="vn-portrait" id="vnPortrait" style="display:none;">
+                <img id="vnPortraitImg" src="" alt="">
+            </div>
+            <div class="vn-bubble-col">
+                <div class="vn-bubble" id="vnBubble">
+                    <div class="vn-bubble-name" id="vnBubbleName" style="display:none;"></div>
+                    <p class="vn-bubble-text" id="vnBubbleText">
+                        <span id="vnTypingText"></span><span class="vn-cursor" id="vnCursor" style="display:none;"></span>
+                    </p>
+                    <div class="vn-next" id="vnNext">Klik atau tekan Enter untuk lanjut...</div>
+                </div>
+                <div id="vnChoices" class="vn-choices" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="src/js/save.js"></script>
+    <script src="src/js/auth.js"></script>
+    <script src="src/js/engine.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const chapter = params.get('chapter') || '1';
+        const episode = params.get('episode') || '1';
+        VN.init(chapter, episode);
+    </script>
+</body>
+</html>
