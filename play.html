@@ -1,20 +1,44 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1226">
     <title>Cerita Remaja</title>
-    <link rel="stylesheet" href="src/css/output.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+    <link rel="stylesheet" href="src/css/theme.css?v=0.2.1">
+    <link rel="stylesheet" href="src/css/game.css?v=0.2.1">
+    <link rel="stylesheet" href="src/css/ui.css?v=0.2.1">
 </head>
-<body class="h-full w-full">
+<body>
 
-    <div id="vnLoading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:white;font-family:sans-serif;background:#000;z-index:1;">
+    <div id="vnLoading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--color-text);font-family:var(--font-body);background:var(--color-ink-900);z-index:1;">
         Memuat episode...
+    </div>
+
+    <!-- Layar "ketuk untuk mulai": hanya muncul kalau browser memblokir suara otomatis -->
+    <div class="vn-start" id="vnStart" tabindex="0" role="button" aria-label="Ketuk untuk mulai" hidden>
+        <div>
+            <h1 id="vnStartTitle">Cerita Remaja</h1>
+            <p>Suara aktif. Atur volume lewat menu Pengaturan.</p>
+            <span class="pulse">Ketuk untuk mulai</span>
+        </div>
+    </div>
+
+    <div class="vn-error" id="vnError" role="alert">
+        <div>
+            <h2>Waduh, ada masalah</h2>
+            <p id="vnErrorMsg"></p>
+            <a class="btn btn-primary" href="index.html">Kembali ke menu</a>
+        </div>
     </div>
 
     <div class="vn-fade-overlay" id="vnFade"></div>
 
-    <div id="vnBg"></div>
+    <div class="vn-bg" id="vnBgA"></div>
+    <div class="vn-bg" id="vnBgB"></div>
 
     <div class="vn-chapter-card" id="vnChapterCard">
         <h1 class="vn-chapter-title" id="vnChapterTitle"></h1>
@@ -27,26 +51,27 @@
                 <img id="vnPortraitImg" src="" alt="">
             </div>
             <div class="vn-bubble-col">
-                <div class="vn-bubble" id="vnBubble">
+                <div class="vn-bubble" id="vnBubble" aria-live="polite">
                     <div class="vn-bubble-name" id="vnBubbleName" style="display:none;"></div>
                     <p class="vn-bubble-text" id="vnBubbleText">
                         <span id="vnTypingText"></span><span class="vn-cursor" id="vnCursor" style="display:none;"></span>
                     </p>
-                    <div class="vn-next" id="vnNext">Klik atau tekan Enter untuk lanjut...</div>
+                    <div class="vn-next" id="vnNext">Klik, ketuk, atau tekan Spasi untuk lanjut...</div>
                 </div>
                 <div id="vnChoices" class="vn-choices" style="display:none;"></div>
             </div>
         </div>
     </div>
 
-    <script src="src/js/save.js"></script>
-    <script src="src/js/auth.js"></script>
-    <script src="src/js/engine.js"></script>
+    <script src="src/js/settings.js?v=0.2.1"></script>
+    <script src="src/js/audio.js?v=0.2.1"></script>
+    <script src="src/js/save.js?v=0.2.1"></script>
+    <script src="src/js/auth.js?v=0.2.1"></script>
+    <script src="src/js/ui.js?v=0.2.1"></script>
+    <script src="src/js/engine.js?v=0.2.1"></script>
     <script>
         const params = new URLSearchParams(window.location.search);
-        const chapter = params.get('chapter') || '1';
-        const episode = params.get('episode') || '1';
-        VN.init(chapter, episode);
+        VN.init(params.get('chapter') || '1', params.get('episode') || '1', { load: params.get('load') });
     </script>
 </body>
 </html>

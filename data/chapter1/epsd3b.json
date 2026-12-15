@@ -2,6 +2,7 @@
   "title": null,
   "subtitle": null,
   "background": "src/images/background/background-DepanSekolah-Pagi.png",
+  "bgm": "morning",
   "next": "epsd_4",
   "dialogs": [
     {
@@ -185,7 +186,8 @@
         "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
         "position": "left",
         "key": "sandhi"
-      }
+      },
+      "sfx": "footsteps"
     }
   ]
 }

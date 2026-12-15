@@ -1,0 +1,14 @@
+{
+  "title": "Chapter 1",
+  "subtitle": "Episode 7",
+  "background": "src/images/background/background-RuangKelas-Pagi.jpg",
+  "bgm": "class",
+  "dialogs": [
+    {
+      "text": "Hari pertama Sandhi di SMK Harapan Bangsa baru saja dimulai."
+    },
+    {
+      "text": "Bersambung ... (episode ini masih dalam pengerjaan)"
+    }
+  ]
+}

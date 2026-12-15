@@ -1,269 +1,474 @@
 /* =========================================================
    VN ENGINE — engine.js
-   Baca file data/chapterX/epsdY.json lalu render ke layar.
-   Desain: portrait bulat + speech bubble warna per karakter
-   (menyamai desain project sebelumnya), sudah responsive.
+   Membaca data/chapterX/epsdY.json dan memutarnya.
+   Fitur: typewriter + klik-selesaikan, auto-play, skip (hanya teks
+   yang sudah dibaca), backlog, autosave + slot manual, BGM/SFX per
+   dialog, ganti background di tengah episode, percabangan scene/flag.
+   Format JSON: lihat docs/STORY_FORMAT.md
    ========================================================= */
-
 const VN = (() => {
-    let episodeData = null;
-    let currentSceneKey = null;
-    let currentIndex = 0;
-    let typing = false;
-    let typingTimer = null;
+    const { h, icon } = VNUI;
+    const SAFE_ID = /^[A-Za-z0-9_-]+$/;
+    const CARD_MS = 4200;
 
     const el = {};
+    let chapter = '1', episode = '1', episodeKey = 'epsd_1';
+    let data = null, sceneKey = null, index = 0;
+    let typing = false, typingTimer = null, started = false, waitingChoice = false, paused = false, leaving = false;
+    let cardPending = false, cardTimer = null, choiceTimer = null, autoTimer = null, skipTimer = null;
+    let autoOn = false, skipOn = false, ctrlHeld = false;
+    let backlog = [], lastLoggedKey = null, currentStep = null, currentBg = null, currentBgm = null;
+    let bgFlip = false, hud = {};
+    const preloaded = new Set();
 
+    /* ───────── util ───────── */
     function cacheEls() {
-        el.bg = document.getElementById('vnBg');
-        el.fade = document.getElementById('vnFade');
-        el.chapterCard = document.getElementById('vnChapterCard');
-        el.chapterTitle = document.getElementById('vnChapterTitle');
-        el.chapterSubtitle = document.getElementById('vnChapterSubtitle');
-        el.dialogGroup = document.getElementById('vnDialogGroup');
-        el.portrait = document.getElementById('vnPortrait');
-        el.portraitImg = document.getElementById('vnPortraitImg');
-        el.bubble = document.getElementById('vnBubble');
-        el.bubbleName = document.getElementById('vnBubbleName');
-        el.bubbleTextP = document.getElementById('vnBubbleText');
-        el.typingText = document.getElementById('vnTypingText');
-        el.cursor = document.getElementById('vnCursor');
-        el.choices = document.getElementById('vnChoices');
-        el.next = document.getElementById('vnNext');
-        el.loading = document.getElementById('vnLoading');
+        ['vnBgA', 'vnBgB', 'vnFade', 'vnChapterCard', 'vnChapterTitle', 'vnChapterSubtitle', 'vnDialogGroup', 'vnPortrait',
+            'vnPortraitImg', 'vnBubble', 'vnBubbleName', 'vnBubbleText', 'vnTypingText', 'vnCursor', 'vnChoices', 'vnNext',
+            'vnLoading', 'vnStart', 'vnStartTitle', 'vnError', 'vnErrorMsg'].forEach(id => { el[id] = document.getElementById(id); });
+    }
+    const dialogs = () => data.dialogs ? data.dialogs : (data.scenes ? (data.scenes[sceneKey] || []) : []);
+    const skipActive = () => skipOn || ctrlHeld;
+    const canSkipHere = () => VNSettings.get('skipUnread') || VNSave.isRead(episodeKey, sceneKey, index);
+    const epLabel = (id) => 'Episode ' + String(id).toUpperCase();
+    const epId = (key) => String(key).replace('epsd_', '');
+
+    function fail(msg) {
+        el.vnLoading.style.display = 'none';
+        el.vnErrorMsg.textContent = msg;
+        el.vnError.classList.add('show');
     }
 
-    function getActiveDialogs() {
-        if (episodeData.dialogs) return episodeData.dialogs;
-        if (episodeData.scenes) return episodeData.scenes[currentSceneKey] || [];
-        return [];
+    function preload(src) {
+        if (!src || preloaded.has(src)) return;
+        preloaded.add(src);
+        const img = new Image(); img.src = src;
+    }
+    function preloadAhead() {
+        const list = dialogs();
+        for (let i = index; i < Math.min(list.length, index + 3); i++) {
+            if (list[i].character) preload(list[i].character.src);
+            if (list[i].background) preload(list[i].background);
+        }
     }
 
-    async function loadEpisode(chapter, episode) {
+    /* ───────── background (crossfade 2 layer) ───────── */
+    function setBackground(url, instant) {
+        if (!url || url === currentBg) return;
+        currentBg = url;
+        const next = bgFlip ? el.vnBgA : el.vnBgB, prev = bgFlip ? el.vnBgB : el.vnBgA;
+        bgFlip = !bgFlip;
+        next.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")';
+        if (instant) { next.style.transition = 'none'; next.classList.add('on'); void next.offsetWidth; next.style.transition = ''; prev.style.transition = 'none'; prev.classList.remove('on'); void prev.offsetWidth; prev.style.transition = ''; }
+        else { next.classList.add('on'); prev.classList.remove('on'); }
+    }
+
+    /* ───────── memuat episode ───────── */
+    async function loadEpisode(snapshot) {
         const url = `data/chapter${chapter}/epsd${episode}.json`;
-        // cache:'no-store' + timestamp -> pastikan file JSON SELALU diambil versi
-        // terbaru dari server, gak nyangkut di cache lama browser
-        const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) {
-            el.loading.textContent = 'Episode tidak ditemukan (' + url + ')';
-            return;
+        let res;
+        try { res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' }); }
+        catch (e) { return fail('Tidak bisa memuat episode. Periksa koneksi internetmu.'); }
+        if (!res.ok) return fail('Episode tidak ditemukan (' + url + ').');
+        try { data = await res.json(); }
+        catch (e) { return fail('File episode rusak atau kosong (' + url + ').'); }
+        if (!data.dialogs && !data.scenes) return fail('Episode ini belum punya dialog.');
+
+        sceneKey = data.start || null;
+        index = 0;
+        if (snapshot) applySnapshot(snapshot);
+        if (!dialogs().length) return fail('Scene "' + sceneKey + '" kosong.');
+
+        preload(currentBg || data.background);
+        preloadAhead();
+        el.vnLoading.style.display = 'none';
+
+        let needGate = false;
+        try { needGate = !(await VNAudio.canAutoplay()); } catch (e) { needGate = true; }
+        if (needGate) {
+            el.vnStartTitle.textContent = data.subtitle ? `${data.title || ''} · ${data.subtitle}` : epLabel(episode);
+            el.vnStart.hidden = false;
+            await new Promise(resolve => {
+                const go = () => { el.vnStart.hidden = true; VNAudio.unlock(); resolve(); };
+                el.vnStart.addEventListener('click', go, { once: true });
+                el.vnStart.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }, { once: true });
+                el.vnStart.focus();
+            });
         }
-        episodeData = await res.json();
-        currentSceneKey = episodeData.start || null;
-        currentIndex = 0;
+        begin(!!snapshot);
+    }
 
-        el.loading.style.display = 'none';
-        el.bg.style.backgroundImage = `url('${episodeData.background}')`;
-        el.bg.classList.add('vn-bg');
+    function applySnapshot(s) {
+        const list = data.scenes ? data.scenes[s.scene] : data.dialogs;
+        if (!list || !list.length) return;
+        sceneKey = data.scenes ? s.scene : null;
+        index = Math.max(0, Math.min(Number(s.index) || 0, list.length - 1));
+        backlog = Array.isArray(s.backlog) ? s.backlog.slice() : [];
+        if (s.flags) VNSave.replaceFlags(s.flags);
+        if (s.bg) { currentBg = null; setBackground(s.bg, true); }
+        if (s.bgm !== undefined && s.bgm !== null) currentBgm = s.bgm;
+    }
 
-        if (episodeData.title || episodeData.subtitle) {
-            if (episodeData.title) el.chapterTitle.textContent = episodeData.title;
-            if (episodeData.subtitle) el.chapterSubtitle.textContent = episodeData.subtitle;
-            el.chapterCard.classList.add('play');
-            setTimeout(startDialog, 4200);
+    function begin(resumed) {
+        if (!currentBg) setBackground(data.background);
+        const bgm = currentBgm || data.bgm;
+        if (bgm) { currentBgm = bgm; VNAudio.playBgm(bgm); }
+        VNAudio.preload();
+        VNSave.setLastEpisode(episodeKey);
+
+        if (!resumed && (data.title || data.subtitle)) {
+            if (data.title) el.vnChapterTitle.textContent = data.title;
+            if (data.subtitle) el.vnChapterSubtitle.textContent = data.subtitle;
+            el.vnChapterCard.classList.add('play');
+            cardPending = true;
+            cardTimer = setTimeout(startDialog, CARD_MS);
         } else {
-            setTimeout(startDialog, 400);
+            setTimeout(startDialog, resumed ? 150 : 400);
         }
     }
 
+    function startDialog() {
+        if (started) return;
+        cardPending = false; clearTimeout(cardTimer);
+        el.vnChapterCard.style.display = 'none';
+        started = true;
+        hud.root.classList.add('show');
+        el.vnDialogGroup.classList.add('show');
+        skipTimer = setInterval(skipTick, 70);
+        showStep(dialogs()[index]);
+    }
+
+    /* ───────── menampilkan satu baris ───────── */
     function clearCharClasses() {
-        // Hapus HANYA class warna karakter, JANGAN sentuh 'show'/'hide'
-        // (bug sebelumnya: reset className penuh ikut menghapus status show/hide
-        // sehingga seluruh dialog box jadi tak terlihat).
-        const toRemove = Array.from(el.dialogGroup.classList).filter(
-            cls => cls.startsWith('vn-char-') || cls === 'reverse'
-        );
-        toRemove.forEach(cls => el.dialogGroup.classList.remove(cls));
+        Array.from(el.vnDialogGroup.classList).filter(c => c.startsWith('vn-char-') || c === 'reverse')
+            .forEach(c => el.vnDialogGroup.classList.remove(c));
+        el.vnDialogGroup.style.removeProperty('--c');
+    }
+
+    function fallbackSrcs(src) {
+        const m = src.match(/^(.*\/[^/]+?)-\(([^-)]+)-([^)]+)\)(\.\w+)$/);
+        if (!m) return [];
+        return ['Senyum', 'Muka Datar', 'Bertanya'].map(e => `${m[1]}-(${e}-${m[3]})${m[4]}`).filter(s => s !== src);
+    }
+
+    function setPortrait(src) {
+        const cands = [src, ...fallbackSrcs(src)];
+        let i = 0;
+        el.vnPortraitImg.onerror = () => {
+            i++;
+            if (i < cands.length) el.vnPortraitImg.src = cands[i];
+            else { el.vnPortraitImg.onerror = null; el.vnPortrait.style.display = 'none'; }
+        };
+        el.vnPortraitImg.src = cands[0];
     }
 
     function applyCharacter(character) {
         clearCharClasses();
-
         if (!character) {
-            // Narasi tanpa karakter: bubble jadi kotak polos di tengah, portrait disembunyikan
-            el.portrait.style.display = 'none';
-            el.bubble.classList.add('vn-narration-box');
+            el.vnPortrait.style.display = 'none';
+            el.vnBubble.classList.add('vn-narration-box');
             return;
         }
-
-        el.bubble.classList.remove('vn-narration-box');
-        el.portrait.style.display = 'flex';
-
-        if (character.key) {
-            el.dialogGroup.classList.add('vn-char-' + character.key);
+        el.vnBubble.classList.remove('vn-narration-box');
+        el.vnPortrait.style.display = 'flex';
+        // Warna karakter dibaca dari token --char-<key> di theme.css (karakter baru: cukup tambah token itu)
+        if (character.key && /^[a-z0-9-]+$/.test(character.key)) {
+            el.vnDialogGroup.classList.add('vn-char-' + character.key);
+            el.vnDialogGroup.style.setProperty('--c', `var(--char-${character.key}, var(--bubble-border))`);
         }
-        if (character.position === 'right') {
-            el.dialogGroup.classList.add('reverse');
-        }
-
-        el.portraitImg.onerror = () => {
-            el.portraitImg.onerror = null;
-            const fallback = character.src.replace(/Sandhi-\([^)]*\)/, 'Sandhi-(Muka Datar-SeragamSekolah)');
-            if (fallback !== character.src) el.portraitImg.src = fallback;
-        };
-        el.portraitImg.src = character.src;
+        if (character.position === 'right') el.vnDialogGroup.classList.add('reverse');
+        setPortrait(character.src);
     }
 
-    function renderChoices(choices) {
-        if (!choices || !choices.length) {
-            el.choices.style.display = 'none';
-            el.choices.classList.remove('show');
-            el.choices.innerHTML = '';
+    function showStep(step) {
+        if (!step) return finishEpisode(data.next || null);
+        clearTimeout(autoTimer); clearTimeout(choiceTimer);
+        currentStep = step;
+        const fast = skipActive() && canSkipHere();
+
+        if (step.background) setBackground(step.background, fast);
+        if (Object.prototype.hasOwnProperty.call(step, 'bgm')) { currentBgm = step.bgm || null; VNAudio.playBgm(step.bgm); }
+        if (step.sfx && !fast) VNAudio.playSfx(step.sfx);
+        preloadAhead();
+
+        el.vnNext.classList.remove('show');
+        el.vnChoices.style.display = 'none';
+        el.vnChoices.classList.remove('show');
+        if (step.speaker) { el.vnBubbleName.textContent = step.speaker; el.vnBubbleName.style.display = 'inline-block'; }
+        else el.vnBubbleName.style.display = 'none';
+        applyCharacter(step.character);
+        el.vnBubbleText.classList.toggle('vn-action', !!step.action);
+
+        const text = step.text || '';
+        clearInterval(typingTimer);
+        const ms = VNSettings.msPerChar();
+        if (ms === 0 || fast || !text) {
+            el.vnTypingText.textContent = text;
+            el.vnCursor.style.display = 'none';
+            typing = false;
+            finishLine(step);
             return;
         }
-        el.choices.innerHTML = choices.map((c, i) =>
-            `<button class="vn-choice-btn" data-idx="${i}">${c.label}</button>`
-        ).join('');
-        el.choices.style.display = 'flex';
-        // reflow supaya animasi 'show' ke-trigger ulang tiap kali muncul
-        void el.choices.offsetWidth;
-        el.choices.classList.add('show');
-        el.choices.querySelectorAll('.vn-choice-btn').forEach((btn, i) => {
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                goToChoice(choices[i]);
-            });
-        });
+        typing = true;
+        el.vnTypingText.textContent = '';
+        el.vnCursor.style.display = 'inline-block';
+        const blip = VNSettings.get('typeBlip');
+        let i = 0;
+        typingTimer = setInterval(() => {
+            i++;
+            el.vnTypingText.textContent = text.slice(0, i);
+            if (blip && i % 2 === 0 && /\S/.test(text[i - 1])) VNAudio.blip();
+            if (i >= text.length) { clearInterval(typingTimer); typing = false; el.vnCursor.style.display = 'none'; finishLine(step); }
+        }, ms);
+    }
+
+    // klik saat teks sedang diketik -> langsung tampil penuh
+    function finishTyping() {
+        if (!typing || !currentStep) return;
+        clearInterval(typingTimer);
+        el.vnTypingText.textContent = currentStep.text || '';
+        el.vnCursor.style.display = 'none';
+        typing = false;
+        finishLine(currentStep);
+    }
+
+    function logKey() { return (sceneKey || '-') + ':' + index; }
+
+    function finishLine(step) {
+        VNSave.markRead(episodeKey, sceneKey, index);
+        if (lastLoggedKey !== logKey()) {
+            backlog.push({ speaker: step.speaker || '', text: step.text || '', action: !!step.action, key: (step.character && step.character.key) || '' });
+            if (backlog.length > 200) backlog.shift();
+            lastLoggedKey = logKey();
+        }
+        VNSave.autosave(makeSnapshot());
+
+        if (step.choices && step.choices.length) {
+            waitingChoice = true;
+            if (skipOn) setSkip(false);
+            choiceTimer = setTimeout(() => renderChoices(step.choices), skipActive() ? 250 : 900);
+        } else {
+            el.vnNext.classList.add('show');
+            scheduleAuto(step);
+        }
+    }
+
+    function scheduleAuto(step) {
+        clearTimeout(autoTimer);
+        if (!autoOn || paused || waitingChoice || typing) return;
+        autoTimer = setTimeout(() => { if (autoOn && !paused && !waitingChoice && !typing && started) advance(); }, VNSettings.autoWait((step.text || '').length));
+    }
+
+    /* ───────── pilihan ───────── */
+    function renderChoices(choices) {
+        el.vnChoices.replaceChildren(...choices.map((c, i) => h('button', {
+            class: 'vn-choice-btn', 'data-idx': i,
+            onclick: (e) => { e.stopPropagation(); goToChoice(c); }
+        }, c.label)));
+        el.vnChoices.style.display = 'flex';
+        void el.vnChoices.offsetWidth;
+        el.vnChoices.classList.add('show');
+        VNAudio.playSfx('ding');
     }
 
     function goToChoice(choice) {
-        // Simpan "keputusan" pemain kalau pilihan ini punya flag (misal rute cewek/cowok)
-        if (choice.flag) {
-            Object.entries(choice.flag).forEach(([key, value]) => VNSave.setFlag(key, value));
-        }
+        if (!waitingChoice || leaving) return;
+        waitingChoice = false;
+        VNAudio.playSfx('choice');
+        el.vnChoices.classList.remove('show'); el.vnChoices.style.display = 'none';
+        backlog.push({ choice: true, text: choice.label });
 
-        // Tujuan bisa beda tergantung flag yang udah kesimpen sebelumnya
-        // (misal: udah pernah pilih rute cowok di episode lain -> tujuan beda)
-        let destination = choice.next;
+        if (choice.flag) Object.entries(choice.flag).forEach(([k, v]) => VNSave.setFlag(k, v));
+        let dest = choice.next;
         if (choice.condNext && choice.condNext.length) {
             const flags = VNSave.getFlags();
-            const matched = choice.condNext.find(cond =>
-                Object.entries(cond.when).every(([k, v]) => flags[k] === v)
-            );
-            if (matched) destination = matched.next;
+            const hit = choice.condNext.find(c => Object.entries(c.when).every(([k, v]) => flags[k] === v));
+            if (hit) dest = hit.next;
         }
-
-        if (destination && destination.startsWith('__scene:')) {
-            currentSceneKey = destination.replace('__scene:', '');
-            currentIndex = 0;
-            transitionAndType();
-        } else if (destination) {
-            goToEpisode(destination);
-        }
+        if (dest && dest.startsWith('__scene:')) enterScene(dest.slice(8));
+        else if (dest) finishEpisode(dest);
+        else finishEpisode(data.next || null);
     }
 
-    function typeText(step) {
-        clearInterval(typingTimer);
-        typing = true;
-        el.typingText.textContent = '';
-        el.cursor.style.display = 'inline-block';
-        el.next.classList.remove('show');
-        el.choices.style.display = 'none';
-        el.choices.classList.remove('show');
-
-        if (step.speaker) {
-            el.bubbleName.textContent = step.speaker;
-            el.bubbleName.style.display = 'inline-block';
-        } else {
-            el.bubbleName.style.display = 'none';
+    function enterScene(key) {
+        if (!data.scenes || !data.scenes[key] || !data.scenes[key].length) {
+            VNUI.toast('Scene "' + key + '" belum ada / kosong.');
+            return finishEpisode(data.next || null);
         }
-
-        applyCharacter(step.character);
-
-        if (step.action) {
-            el.bubbleTextP.classList.add('vn-action');
-        } else {
-            el.bubbleTextP.classList.remove('vn-action');
-        }
-
-        const text = step.text || '';
-        let i = 0;
-        typingTimer = setInterval(() => {
-            if (i < text.length) {
-                el.typingText.textContent += text.charAt(i);
-                i++;
-            } else {
-                clearInterval(typingTimer);
-                typing = false;
-                el.cursor.style.display = 'none';
-                if (step.choices && step.choices.length) {
-                    // Jeda 1.5 detik sebelum pilihan muncul, biar ga langsung nyeplak.
-                    typing = true;
-                    setTimeout(() => {
-                        typing = false;
-                        renderChoices(step.choices);
-                    }, 1500);
-                } else {
-                    el.next.classList.add('show');
-                }
-            }
-        }, 40);
+        sceneKey = key; index = 0;
+        showStep(data.scenes[key][0]);
     }
 
-    function startDialog() {
-        el.dialogGroup.classList.add('show');
-        const dialogs = getActiveDialogs();
-        typeText(dialogs[currentIndex]);
-    }
-
-    function transitionAndType() {
-        const dialogs = getActiveDialogs();
-        typeText(dialogs[currentIndex]);
-    }
-
+    /* ───────── maju ───────── */
     function next() {
-        if (typing) return;
-        const dialogs = getActiveDialogs();
-        currentIndex++;
-        if (currentIndex < dialogs.length) {
-            transitionAndType();
+        if (!started) { if (cardPending) startDialog(); return; }
+        if (paused || leaving || waitingChoice) return;
+        if (typing) { finishTyping(); return; }
+        advance();
+    }
+
+    function advance() {
+        if (leaving) return;
+        index++;
+        const list = dialogs();
+        if (index < list.length) return showStep(list[index]);
+
+        const override = data.sceneNext && sceneKey ? data.sceneNext[sceneKey] : null;
+        if (override === '__end') return finishEpisode(null);
+        if (override && override.startsWith('__scene:')) return enterScene(override.slice(8));
+        finishEpisode(override || data.next || null);
+    }
+
+    function finishEpisode(nextKey) {
+        if (leaving) return;
+        leaving = true;
+        clearInterval(typingTimer); clearTimeout(autoTimer); clearTimeout(choiceTimer); clearInterval(skipTimer);
+        VNSave.markComplete(episodeKey);
+        if (nextKey) { VNSave.setLastEpisode(nextKey); VNSave.clearAutosave(); }
+        VNSave.flush();
+        VNAudio.remember();
+        el.vnFade.classList.add('active');
+        setTimeout(() => {
+            window.location.href = nextKey ? `play.html?chapter=${chapter}&episode=${epId(nextKey)}` : 'index.html';
+        }, 700);
+    }
+
+    /* ───────── snapshot / simpan ───────── */
+    function makeSnapshot() {
+        if (!data || !currentStep) return null;
+        const bl = lastLoggedKey === logKey() ? backlog.slice(0, -1) : backlog.slice();
+        return {
+            chapter, episode, episodeTitle: epLabel(episode), scene: sceneKey, index,
+            flags: VNSave.getFlags(), backlog: bl, bg: currentBg, bgm: currentBgm,
+            preview: currentStep.text || '', speaker: currentStep.speaker || ''
+        };
+    }
+
+    /* ───────── auto / skip ───────── */
+    function setAuto(on, silent) {
+        autoOn = on;
+        hud.auto.classList.toggle('on', on);
+        hud.auto.setAttribute('aria-pressed', on);
+        if (on) { setSkip(false, true); if (started && !typing && !waitingChoice && currentStep && !(currentStep.choices && currentStep.choices.length)) scheduleAuto(currentStep); }
+        else clearTimeout(autoTimer);
+        if (!silent) VNUI.toast(on ? 'Auto-play aktif' : 'Auto-play mati', 1200);
+    }
+
+    function setSkip(on, silent) {
+        skipOn = on;
+        hud.skip.classList.toggle('on', on);
+        hud.skip.setAttribute('aria-pressed', on);
+        document.body.classList.toggle('vn-skipping', on);
+        if (on) setAuto(false, true);
+        if (!silent) VNUI.toast(on ? 'Skip aktif (berhenti di teks yang belum dibaca)' : 'Skip mati', 1400);
+    }
+
+    function skipTick() {
+        if (!started || paused || leaving || waitingChoice || !skipActive()) return;
+        if (!canSkipHere()) {
+            if (skipOn) { setSkip(false, true); VNUI.toast('Skip berhenti: teks ini belum pernah dibaca', 1800); }
             return;
         }
-
-        // Cek apakah scene ini punya rute khusus (misal: pilihan C -> pesan moral -> game over)
-        const override = episodeData.sceneNext && currentSceneKey
-            ? episodeData.sceneNext[currentSceneKey]
-            : null;
-
-        if (override === '__end') {
-            window.location.href = 'index.html';
-        } else if (override && override.startsWith('__scene:')) {
-            currentSceneKey = override.replace('__scene:', '');
-            currentIndex = 0;
-            transitionAndType();
-        } else if (override) {
-            goToEpisode(override);
-        } else if (episodeData.next) {
-            goToEpisode(episodeData.next);
-        } else {
-            window.location.href = 'index.html';
-        }
+        if (typing) finishTyping(); else advance();
     }
 
-    function goToEpisode(episodeKey) {
-        VNSave.markComplete(episodeKey);
-        el.fade.classList.add('active');
-        setTimeout(() => {
-            const params = new URLSearchParams(window.location.search);
-            const chapter = params.get('chapter') || '1';
-            window.location.href = `play.html?chapter=${chapter}&episode=${episodeKey.replace('epsd_', '')}`;
-        }, 650);
+    /* ───────── jeda (modal terbuka) ───────── */
+    function setPaused(p) {
+        paused = p;
+        if (!p && started && !typing && !waitingChoice && currentStep) scheduleAuto(currentStep);
+        if (p) clearTimeout(autoTimer);
     }
 
+    /* ───────── menu jeda & HUD ───────── */
+    function goMenu() {
+        if (leaving) return;
+        leaving = true; clearInterval(skipTimer);
+        VNSave.flush(); VNAudio.remember();
+        el.vnFade.classList.add('active');
+        setTimeout(() => { window.location.href = 'index.html'; }, 600);
+    }
+
+    function openPause() {
+        if (!started || leaving || VNUI.isModalOpen()) return;
+        const act = (fn) => () => { m.close(); setTimeout(fn, 0); };
+        const item = (ic, label, fn) => h('button', { class: 'btn', onclick: act(fn) }, h('span', { html: icon(ic) }), label);
+        const m = VNUI.openModal({
+            title: 'Jeda',
+            body: h('div', { class: 'pause-list' },
+                item('play', 'Lanjutkan', () => {}),
+                item('save', 'Simpan Game', openSave),
+                item('folder', 'Muat Game', openLoad),
+                item('log', 'Riwayat Dialog', openLog),
+                item('sliders', 'Pengaturan', () => VNUI.openSettings()),
+                item('home', 'Kembali ke Menu Utama', goMenu))
+        });
+    }
+    const openSave = () => VNUI.openSlots({ mode: 'save', getSnapshot: makeSnapshot });
+    const openLoad = () => VNUI.openSlots({ mode: 'load', onLoad: (slot) => {
+        leaving = true; VNSave.flush(); VNAudio.remember();
+        el.vnFade.classList.add('active');
+        const snap = VNSave.getSlot(slot);
+        setTimeout(() => { window.location.href = `play.html?chapter=${snap.chapter}&episode=${snap.episode}&load=${slot}`; }, 600);
+    } });
+    const openLog = () => VNUI.openBacklog(backlog);
+
+    function buildHud() {
+        const btn = (ic, label, title, fn, extra) => {
+            const b = h('button', { class: 'hud-btn', title, 'aria-label': title, onclick: (e) => { e.stopPropagation(); fn(); }, ...(extra || {}) },
+                h('span', { html: icon(ic) }), h('span', { class: 'lbl' }, label));
+            return b;
+        };
+        hud.auto = btn('play', 'Auto', 'Auto-play (A)', () => setAuto(!autoOn), { 'aria-pressed': 'false' });
+        hud.skip = btn('ff', 'Skip', 'Skip teks yang sudah dibaca (S / tahan Ctrl)', () => setSkip(!skipOn), { 'aria-pressed': 'false' });
+        hud.log = btn('log', 'Log', 'Riwayat dialog (L)', openLog);
+        hud.save = btn('save', 'Simpan', 'Simpan game', openSave);
+        hud.menu = btn('menu', 'Menu', 'Menu jeda (Esc)', openPause);
+        hud.root = h('div', { class: 'vn-hud', role: 'toolbar', 'aria-label': 'Kontrol permainan' }, hud.auto, hud.skip, hud.log, hud.save, hud.menu);
+        document.body.append(hud.root);
+    }
+
+    /* ───────── input ───────── */
     function bindInput() {
-        el.bubble.addEventListener('click', (e) => {
-            if (e.target.closest('.vn-choice-btn')) return;
+        document.body.addEventListener('click', (e) => {
+            if (e.target.closest('.vn-hud, .modal-backdrop, .vn-choice-btn, .vn-start, .vn-error, .toast')) return;
             next();
         });
+        document.addEventListener('pointerdown', () => VNAudio.unlock(), { once: true });
         document.addEventListener('keydown', (e) => {
-            if (e.code === 'Space' || e.code === 'Enter') next();
+            if (e.key === 'Control') ctrlHeld = true;
+            if (VNUI.isModalOpen() || e.repeat) return;       // Esc saat modal ditangani ui.js
+            const inControl = e.target.closest && e.target.closest('button, input, a, select');
+            if ((e.code === 'Space' || e.key === 'Enter') && !inControl) { e.preventDefault(); next(); return; }
+            if (e.key === 'Escape') { openPause(); return; }
+            if (!started) return;
+            const k = e.key.toLowerCase();
+            if (k === 'a') setAuto(!autoOn);
+            else if (k === 's') setSkip(!skipOn);
+            else if (k === 'l') openLog();
+            else if (/^[1-9]$/.test(k) && waitingChoice) {
+                const b = el.vnChoices.querySelectorAll('.vn-choice-btn')[Number(k) - 1];
+                if (b) b.click();
+            }
         });
+        document.addEventListener('keyup', (e) => { if (e.key === 'Control') ctrlHeld = false; });
+        window.addEventListener('blur', () => { ctrlHeld = false; });
+        VNUI.onModalChange(setPaused);
     }
 
-    function init(chapter, episode) {
+    /* ───────── init ───────── */
+    async function init(ch, ep, opts = {}) {
         cacheEls();
-        bindInput();
-        loadEpisode(chapter, episode);
+        if (!SAFE_ID.test(ch) || !SAFE_ID.test(ep)) return fail('Alamat episode tidak valid.');
+        chapter = ch; episode = ep; episodeKey = 'epsd_' + ep;
+        buildHud(); bindInput();
+        VNAuth.ready();      // cek sesi di background supaya sinkron progress jalan
+
+        let snapshot = null;
+        if (opts.load) {
+            const s = VNSave.getSlot(opts.load);
+            if (s && String(s.episode) === String(ep) && String(s.chapter) === String(ch)) snapshot = s;
+        }
+        await loadEpisode(snapshot);
     }
 
     return { init };

@@ -2,6 +2,7 @@
   "title": null,
   "subtitle": null,
   "background": "src/images/background/background-RuangGuru-Pagi.jpg",
+  "bgm": "calm",
   "next": "epsd_5",
   "dialogs": [
     {
@@ -21,7 +22,8 @@
         "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
         "position": "left",
         "key": "sandhi"
-      }
+      },
+      "sfx": "knock"
     },
     {
       "text": "Permisi bu, maaf mengganggu waktunya",
@@ -183,7 +185,8 @@
         "src": "src/images/characters/Siska(Guru-TU)/Siska-(SenyumManis-SeragamGuru).png",
         "position": "right",
         "key": "siska"
-      }
+      },
+      "sfx": "footsteps"
     }
   ]
 }

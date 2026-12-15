@@ -2,6 +2,7 @@
   "title": null,
   "subtitle": null,
   "background": "src/images/background/background-DepanSekolah-Pagi.png",
+  "bgm": "morning",
   "next": "epsd_4",
   "dialogs": [
     {
@@ -20,7 +21,8 @@
         "src": "src/images/characters/Zafira/Zafira-(Terkejut-SeragamSekolah).png",
         "position": "right",
         "key": "zafira"
-      }
+      },
+      "sfx": "surprise"
     },
     {
       "text": "Kenalin aku Sandhi, murid baru di sekolah ini...",

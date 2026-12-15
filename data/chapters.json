@@ -1,0 +1,58 @@
+{
+  "chapters": [
+    {
+      "id": "1",
+      "title": "Chapter 1",
+      "episodes": [
+        {
+          "id": "1",
+          "key": "epsd_1",
+          "title": "Episode 1"
+        },
+        {
+          "id": "2",
+          "key": "epsd_2",
+          "title": "Episode 2"
+        },
+        {
+          "id": "3",
+          "key": "epsd_3",
+          "title": "Episode 3"
+        },
+        {
+          "id": "3a",
+          "key": "epsd_3a",
+          "title": "Episode 3A",
+          "note": "Rute Cewek"
+        },
+        {
+          "id": "3b",
+          "key": "epsd_3b",
+          "title": "Episode 3B",
+          "note": "Rute Cowok"
+        },
+        {
+          "id": "4",
+          "key": "epsd_4",
+          "title": "Episode 4"
+        },
+        {
+          "id": "5",
+          "key": "epsd_5",
+          "title": "Episode 5"
+        },
+        {
+          "id": "6",
+          "key": "epsd_6",
+          "title": "Episode 6"
+        },
+        {
+          "id": "7",
+          "key": "epsd_7",
+          "title": "Episode 7",
+          "status": "draft"
+        }
+      ]
+    }
+  ]
+}

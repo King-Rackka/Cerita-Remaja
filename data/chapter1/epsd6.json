@@ -2,6 +2,7 @@
   "title": null,
   "subtitle": null,
   "background": "src/images/background/background-RuangKelas-Pagi.jpg",
+  "bgm": "class",
   "start": "initial",
   "scenes": {
     "initial": [
@@ -49,7 +50,8 @@
           "src": "src/images/characters/Siska(Guru-TU)/Siska-(Senyum-SeragamGuru).png",
           "position": "right",
           "key": "siska"
-        }
+        },
+        "sfx": "footsteps"
       },
       {
         "text": "(Berdiri didepan pintu kelas, lalu mengetuk pintu kelas)",
@@ -59,7 +61,8 @@
           "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
           "position": "left",
           "key": "sandhi"
-        }
+        },
+        "sfx": "knock"
       },
       {
         "text": "Iya silahkan masuk",
@@ -78,7 +81,8 @@
           "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
           "position": "left",
           "key": "sandhi"
-        }
+        },
+        "sfx": "door"
       },
       {
         "text": "Permisi pak, maaf mengganggu waktu pembelajaran",
@@ -236,7 +240,8 @@
           "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
           "position": "left",
           "key": "sandhi"
-        }
+        },
+        "sfx": "footsteps"
       },
       {
         "text": "Halo, gua Sandhi... gua duduk sebelah lu ya",
@@ -317,7 +322,8 @@
           "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
           "position": "right",
           "key": "yoga"
-        }
+        },
+        "sfx": "pop"
       },
       {
         "text": "Oke anak-anak, perhatikan ke depan ya",
@@ -335,7 +341,8 @@
           "src": "src/images/characters/Rizki(Guru-BI)/Rizki-(Senyum-SeragamGuru).png",
           "position": "right",
           "key": "rizki"
-        }
+        },
+        "sfx": "pageflip"
       },
       {
         "text": "Eh bro, ntar istirahat pertama gua ajakin ke kantin ye",
@@ -438,7 +445,8 @@
           "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
           "position": "left",
           "key": "sandhi"
-        }
+        },
+        "sfx": "footsteps"
       },
       {
         "text": "Halo, gua Sandhi... gua duduk sebelah lu ya",
@@ -484,7 +492,8 @@
           "src": "src/images/characters/Keysha/Keysha-(Malu-SeragamSekolah).png",
           "position": "right",
           "key": "keysha"
-        }
+        },
+        "sfx": "sparkle"
       },
       {
         "text": "Kamu suka baca buku ya",
@@ -575,7 +584,8 @@
           "src": "src/images/characters/Keysha/Keysha-(Malu-SeragamSekolah).png",
           "position": "right",
           "key": "keysha"
-        }
+        },
+        "sfx": "sparkle"
       },
       {
         "text": "Iya",
@@ -602,7 +612,8 @@
           "src": "src/images/characters/Rizki(Guru-BI)/Rizki-(Bertanya-SeragamGuru).png",
           "position": "right",
           "key": "rizki"
-        }
+        },
+        "sfx": "pageflip"
       },
       {
         "text": "(Berbisik) Eh... kamu udah punya bukunya kan?",
@@ -648,7 +659,8 @@
           "src": "src/images/characters/Keysha/Keysha-(Malu-SeragamSekolah).png",
           "position": "right",
           "key": "keysha"
-        }
+        },
+        "sfx": "sparkle"
       }
     ],
     "routeYogaAutoDuduk": [
@@ -716,7 +728,8 @@
           "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
           "position": "left",
           "key": "sandhi"
-        }
+        },
+        "sfx": "footsteps"
       },
       {
         "text": "Wih gila ketemu lagi kita ye",
@@ -789,7 +802,8 @@
           "src": "src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png",
           "position": "right",
           "key": "yoga"
-        }
+        },
+        "sfx": "pop"
       }
     ]
   },

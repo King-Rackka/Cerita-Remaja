@@ -1,0 +1,390 @@
+/* =========================================================
+   game.css â€” tampilan pemutar cerita (play.html)
+   Warna & font diambil dari theme.css. JANGAN hardcode warna di sini.
+   ========================================================= */
+
+
+/* =========================================================
+   VN ENGINE â€” shared styles untuk semua episode
+   Semua ukuran pakai clamp() supaya otomatis nyesuain
+   dari HP kecil (360px) sampai desktop lebar (1920px+)
+   tanpa perlu media query terpisah tiap file.
+   ========================================================= */
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: var(--font-body);
+}
+
+/* â”€â”€â”€ Background layer â”€â”€â”€ */
+/* Dua layer supaya bisa crossfade saat background berganti di tengah episode */
+.vn-bg {
+    position: fixed;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity var(--dur-bg) ease-in-out;
+}
+.vn-bg.on { opacity: 1; }
+
+.vn-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+}
+
+@keyframes vnFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* â”€â”€â”€ Fullscreen fade to black (transisi antar episode) â”€â”€â”€ */
+.vn-fade-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: black;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.9s ease-in-out;
+}
+
+.vn-fade-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+/* â”€â”€â”€ Chapter/Episode title card (muncul lalu hilang) â”€â”€â”€ */
+.vn-chapter-card {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 30;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 1rem;
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(2rem, 6vw, 4rem);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transform: translate(-50%, -40%);
+    text-align: center;
+    max-width: 90vw;
+}
+
+.vn-chapter-card.play {
+    animation: vnChapterShow 1s ease-out forwards, vnChapterHide 1s ease-in 2.2s forwards;
+}
+
+@keyframes vnChapterShow {
+    to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+@keyframes vnChapterHide {
+    to { opacity: 0; transform: translate(-50%, -60%); visibility: hidden; }
+}
+
+.vn-chapter-title {
+    color: white;
+    font-size: clamp(1.75rem, 6vw, 3.75rem);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.9);
+}
+
+.vn-chapter-subtitle {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: clamp(1.1rem, 3vw, 1.875rem);
+    font-weight: 600;
+    margin-top: 0.75rem;
+    text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.9);
+}
+
+/* â”€â”€â”€ Character sprite â”€â”€â”€ */
+.vn-char {
+    position: fixed;
+    bottom: clamp(14vh, 22vh, 26vh);
+    z-index: 10;
+    height: clamp(220px, 48vh, 620px);
+    max-height: 60vh;
+    width: auto;
+    filter: drop-shadow(0 20px 30px rgba(0,0,0,0.5));
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+}
+
+.vn-char.show { opacity: 1; }
+.vn-char.left  { left: clamp(1rem, 8vw, 10rem); }
+.vn-char.right { right: clamp(1rem, 8vw, 10rem); }
+.vn-char.center { left: 50%; transform: translateX(-50%); }
+.vn-char.center.show { transform: translateX(-50%) translateY(0); }
+
+/* Circle-frame variant (dipakai di beberapa scene close-up) */
+.vn-char-frame {
+    position: fixed;
+    left: 50%;
+    top: clamp(8%, 12%, 15%);
+    transform: translateX(-50%);
+    width: clamp(160px, 30vw, 320px);
+    height: clamp(160px, 30vw, 320px);
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid rgba(255,255,255,0.25);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    z-index: 10;
+}
+
+.vn-char-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+
+/* â”€â”€â”€ Name tag â”€â”€â”€ */
+.vn-name-tag {
+    position: absolute;
+    top: -1.1rem;
+    left: clamp(1.5rem, 4vw, 2.5rem);
+    background: rgba(0, 0, 0, 0.8);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 0.5rem;
+    padding: 0.35rem 1.1rem;
+    color: white;
+    font-weight: 700;
+    font-size: clamp(0.85rem, 2vw, 1.05rem);
+    letter-spacing: 0.03em;
+}
+
+/* â”€â”€â”€ Fixed centered container â”€â”€â”€ */
+.vn-container {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(0.75rem, 3vw, 2rem);
+    z-index: 10;
+}
+
+/* â”€â”€â”€ Dialog group: circle portrait + bubble side by side â”€â”€â”€ */
+.vn-dialog-group {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(0.75rem, 2.5vw, 1.875rem);
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    width: 100%;
+    max-width: 1250px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+@media (min-width: 900px) {
+    .vn-dialog-group {
+        flex-wrap: nowrap;
+    }
+}
+
+.vn-dialog-group.show { opacity: 1; transform: translateY(0); }
+.vn-dialog-group.hide { opacity: 0; transform: translateY(20px); }
+
+@media (min-width: 900px) {
+    .vn-dialog-group.reverse { flex-direction: row-reverse; }
+}
+
+/* â”€â”€â”€ Circular character portrait â”€â”€â”€ */
+.vn-portrait {
+    width: clamp(130px, 24vw, 320px);
+    height: clamp(130px, 24vw, 320px);
+    border-radius: 50%;
+    border: clamp(3px, 0.7vw, 6px) solid white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    background-color: var(--c);
+}
+
+.vn-portrait img {
+    width: 70%;
+    height: 105%;
+    object-fit: cover;
+    object-position: center bottom;
+    position: relative;
+    top: 5%;
+}
+
+/* â”€â”€â”€ Kolom pembungkus bubble + choices, biar pilihan sejajar lebar bubble â”€â”€â”€ */
+.vn-bubble-col {
+    display: flex;
+    flex-direction: column;
+    width: min(94vw, 780px);
+}
+
+/* â”€â”€â”€ Speech bubble â”€â”€â”€ */
+.vn-bubble {
+    position: relative;
+    padding: clamp(1.1rem, 3vw, 1.75rem);
+    border: clamp(3px, 0.8vw, 6px) solid var(--c);
+    border-radius: clamp(0.9rem, 2.2vw, 1.5rem);
+    background: var(--bubble-bg);
+    width: 100%;
+    min-height: clamp(100px, 18vh, 150px);
+}
+
+.vn-bubble-name {
+    position: absolute;
+    top: clamp(-2.2rem, -6vw, -1.75rem);
+    right: 1.1rem;
+    background: var(--c);
+    background: color-mix(in srgb, var(--c) 65%, black); /* digelapkan agar teks putih lolos kontras AA */
+    color: white;
+    padding: 0.3rem 1.1rem;
+    border-radius: 1.25rem;
+    font-size: clamp(0.7rem, 1.8vw, 0.875rem);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.vn-dialog-group.reverse .vn-bubble-name {
+    left: 1.1rem;
+    right: auto;
+}
+
+.vn-bubble::before {
+    content: '';
+    position: absolute;
+    left: -1.1rem;
+    top: 2.2rem;
+    border-width: 0.6rem 1.1rem 0.6rem 0;
+    border-style: solid;
+    border-color: transparent var(--c) transparent transparent;
+}
+
+.vn-dialog-group.reverse .vn-bubble::before {
+    left: auto;
+    right: -1.1rem;
+    border-width: 0.6rem 0 0.6rem 1.1rem;
+    border-color: transparent transparent transparent var(--c);
+}
+
+.vn-bubble-text {
+    color: var(--bubble-text);
+    font-size: clamp(1rem, 2.6vw, 1.3rem);
+    line-height: 1.6;
+    min-height: clamp(2.5rem, 6vh, 3.5rem);
+}
+
+.vn-bubble-text.vn-action {
+    font-style: italic;
+    color: #444;
+}
+
+.vn-cursor {
+    display: inline-block;
+    width: 3px;
+    height: 1.1em;
+    background-color: var(--bubble-text);
+    margin-left: 3px;
+    vertical-align: middle;
+    animation: vnBlink 0.7s infinite;
+}
+
+@keyframes vnBlink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+}
+
+.vn-next {
+    margin-top: 0.6rem;
+    opacity: 0;
+    color: #555;
+    font-size: clamp(0.75rem, 1.8vw, 0.9rem);
+    cursor: pointer;
+}
+
+.vn-next.show { animation: vnFadeIn 0.4s ease-in forwards; }
+
+/* â”€â”€â”€ Choice buttons (percabangan cerita) â”€â”€â”€ */
+.vn-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: clamp(0.75rem, 2vh, 1.5rem);
+    width: 100%;
+    opacity: 0;
+    transform: translateY(30px);
+    pointer-events: none;
+}
+
+.vn-choices.show {
+    animation: vnChoiceSlideUp 0.7s ease-out forwards;
+    pointer-events: auto;
+}
+
+@keyframes vnChoiceSlideUp {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (min-width: 640px) {
+    .vn-choices { flex-direction: row; justify-content: center; }
+}
+
+.vn-choice-btn {
+    flex: 1;
+    padding: clamp(0.8rem, 2.2vw, 1.15rem) clamp(1rem, 2.8vw, 1.5rem);
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 3px solid var(--c, var(--bubble-border));
+    border-radius: 0.85rem;
+    color: white;
+    font-family: var(--font-body);
+    font-size: clamp(0.85rem, 2.1vw, 1rem);
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: background 0.3s ease, color 0.3s ease, transform 0.1s ease;
+}
+
+.vn-choice-btn:hover { background: white; color: var(--bubble-text); }
+.vn-choice-btn:active { transform: scale(0.98); }
+
+/* â”€â”€â”€ Warna per karakter: engine mengisi --c dari token --char-<key> di theme.css â”€â”€â”€ */
+.vn-dialog-group { --c: var(--bubble-border); }
+
+/* Panah bubble: arah ikut posisi portrait (kiri / kanan) */
+.vn-bubble::before { border-width: 0.6rem 1.1rem 0.6rem 0; border-color: transparent var(--c) transparent transparent; }
+.vn-dialog-group.reverse .vn-bubble::before { border-width: 0.6rem 0 0.6rem 1.1rem; border-color: transparent transparent transparent var(--c); }
+
+/* Narasi (tanpa karakter/portrait) tetap style kotak polos di tengah */
+.vn-narration-box {
+    width: min(92vw, 900px);
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 1rem;
+    padding: clamp(1.25rem, 3vw, 2rem) clamp(1.5rem, 4vw, 2.5rem);
+    text-align: center;
+}
+
+.vn-narration-box .vn-bubble-text { color: white; }
+.vn-narration-box .vn-next { color: rgba(255,255,255,0.75); text-align: center; }
+.vn-narration-box::before { display: none; }
+.vn-narration-box .vn-bubble-name { display: none !important; }

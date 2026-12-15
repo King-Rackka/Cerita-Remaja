@@ -1,0 +1,64 @@
+/* =========================================================
+   theme.css — SATU-SATUNYA tempat untuk mengubah warna & font.
+   Penjelasan tiap token ada di docs/DESIGN.md.
+   Tema saat ini: "Pagi di Harapan Bangsa" — navy malam + kuning matahari pagi.
+   ========================================================= */
+
+:root {
+    /* ── Font (ganti di sini + ganti <link> Google Fonts di index.html & play.html) ── */
+    --font-display: 'Baloo 2', 'Nunito', system-ui, sans-serif;   /* judul, nama karakter, tombol besar */
+    --font-body:    'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; /* dialog & UI */
+
+    /* ── Warna dasar ── */
+    --color-ink-900: #0b1226;     /* latar paling gelap */
+    --color-ink-800: #14213d;     /* latar kartu / menu */
+    --color-ink-700: #1d2b53;     /* permukaan terangkat */
+    --color-paper:   #fffdf7;     /* kertas (bubble dialog) */
+    --color-text:    #f6f3ea;     /* teks di atas latar gelap */
+    --color-muted:   rgba(246, 243, 234, 0.66);
+    --color-line:    rgba(246, 243, 234, 0.14);
+
+    /* ── Aksen ── */
+    --color-accent:      #fca311;  /* tombol utama, fokus, highlight */
+    --color-accent-deep: #ff7b00;
+    --color-on-accent:   #14213d;  /* teks di atas aksen (kontras ≥ 7:1) */
+    --color-link:        #ffd37a;
+
+    /* ── Status ── */
+    --color-success: #34d399;
+    --color-danger:  #fb7185;
+    --color-info:    #7dd3fc;
+
+    /* ── Permukaan (kaca) ── */
+    --surface-1: rgba(255, 255, 255, 0.06);
+    --surface-2: rgba(255, 255, 255, 0.11);
+    --surface-modal: rgba(11, 18, 38, 0.94);
+    --backdrop: rgba(5, 8, 20, 0.72);
+
+    /* ── Dialog ── */
+    --bubble-bg: var(--color-paper);
+    --bubble-text: #1f2433;
+    --bubble-border: #1d3557;
+    --bubble-action-text: #4a5163;    /* teks aksi (italic) */
+
+    /* ── Warna karakter (portrait + bingkai bubble + label nama) ── */
+    --char-sandhi: #0097b2;
+    --char-siska:  #d81b60;
+    --char-zafira: #f06bc4;
+    --char-yoga:   #2f6bff;
+    --char-keysha: #b667c9;
+    --char-rizki:  #8d6e63;
+
+    /* ── Bentuk ── */
+    --radius-sm: 0.5rem;
+    --radius-md: 0.85rem;
+    --radius-lg: 1.25rem;
+
+    /* ── Gerak ── */
+    --dur-fast: 0.15s;
+    --dur-base: 0.3s;
+    --dur-bg:   1s;
+
+    /* ── Ukuran teks dialog (diatur pemain di Pengaturan: 0.9 / 1 / 1.15) ── */
+    --text-scale: 1;
+}

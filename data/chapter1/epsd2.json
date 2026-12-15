@@ -2,6 +2,7 @@
   "title": null,
   "subtitle": null,
   "background": "src/images/background/background-kamar-sandhi.png",
+  "bgm": "night",
   "next": "epsd_3",
   "dialogs": [
     {
@@ -67,7 +68,8 @@
         "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-BajuBiasa).png",
         "position": "left",
         "key": "sandhi"
-      }
+      },
+      "sfx": "lamp"
     }
   ]
 }

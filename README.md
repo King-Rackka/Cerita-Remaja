@@ -1,161 +1,132 @@
-# Cerita Remaja — Versi Rombak Total
+# Cerita Remaja
 
-Struktur baru: **HTML/JS murni (bukan PHP render tiap episode) + JSON buat
-cerita + PHP sebagai API kecil buat akun & progress + SQLite database.**
-Semua sudah responsive di HP, tablet, dan desktop.
+Visual novel berbasis web bertema kehidupan sekolah. Kamu berperan sebagai **Sandhi**, murid pindahan di
+**SMK Harapan Bangsa**, dan pilihanmu menentukan jalan ceritanya.
 
-## Cara jalanin
+> Status: **v0.2.0** — Chapter 1 sedang ditulis (Episode 1–6 playable, Episode 7 masih placeholder).
 
-Karena ada bagian API (login), butuh server PHP + serve file statis.
-Paling gampang pakai built-in server PHP:
+## Fitur
 
+| | |
+|---|---|
+| 🎵 **Audio** | Musik latar per episode (crossfade) + efek suara per adegan, volume terpisah, bisu |
+| 📖 **Kontrol baca** | Skip (teks yang sudah dibaca), Auto-play, Riwayat dialog (backlog), kecepatan teks, ukuran teks |
+| 💾 **Save** | Autosave tiap baris, 3 slot manual, "Lanjutkan" tepat di baris terakhir |
+| 👤 **Akun** | Main sebagai tamu, daftar/login email, login Google. Login → progress & save **ikut ke perangkat lain** |
+| 🔀 **Cerita bercabang** | Pilihan, flag, scene, rute — semua lewat JSON |
+| 🛠 **Alat penulis** | Validator cerita, format JSON terdokumentasi, CI |
+
+## Menjalankan (lokal)
+
+Butuh **PHP 8+** dengan ekstensi `pdo_sqlite` (sudah aktif di Laragon/XAMPP). Node.js hanya untuk validator (opsional).
+
+### Opsi A — Laragon / XAMPP (Apache)
+1. Taruh folder proyek di `C:\laragon\www\...` (mis. `C:\laragon\www\Projek\Proses\Game_Cerita_Remaja`).
+2. Start Apache di Laragon, buka `http://localhost/Projek/Proses/Game_Cerita_Remaja/`.
+3. `.htaccess` sudah memblokir `database/`, `docs/`, `tools/` — pastikan `mod_rewrite` aktif (default di Laragon).
+
+### Opsi B — server bawaan PHP
 ```bash
-php -S localhost:8000
+npm start            # = php -S localhost:8000 router.php
+# lalu buka http://localhost:8000
 ```
+> Gunakan `router.php` (bukan `php -S` polos): server bawaan PHP tidak membaca `.htaccess`, sehingga tanpa router file database bisa diunduh lewat URL.
 
-Lalu buka `http://localhost:8000` di browser.
+Database SQLite (`database/game.db`) dan semua tabel dibuat **otomatis** saat API pertama dipanggil.
+Pastikan folder `database/` bisa ditulis oleh PHP.
 
-Kalau cuma mau coba-coba cerita **tanpa** fitur login (main sebagai tamu),
-sebenarnya bisa juga langsung dibuka pakai server statis apa aja (live
-server VSCode, dsb) — tombol "Lewati, main tanpa akun" tetap jalan karena
-progress-nya cuma dari `localStorage`, gak butuh PHP.
+## Kontrol
+
+| Aksi | Input |
+|---|---|
+| Lanjut / selesaikan teks | Klik, ketuk, `Spasi`, `Enter` |
+| Pilih jawaban | Klik, atau tombol `1`–`9` |
+| Menu jeda (simpan/muat/log/pengaturan) | `Esc` atau tombol Menu |
+| Auto-play | `A` |
+| Skip | `S` (nyala/mati) atau **tahan** `Ctrl` |
+| Riwayat dialog | `L` |
+
+Skip berhenti sendiri di teks yang belum pernah dibaca dan di setiap pilihan
+(ubah di Pengaturan → *Skip juga teks yang belum dibaca*).
 
 ## Struktur folder
 
 ```
-index.html          ← Menu utama: login/daftar/Google, pilih episode
-play.html            ← Pemutar generic, baca ?chapter=&episode= dari URL
-
-src/
-  css/
-    input.css         ← Source style (edit ini)
-    output.css         ← Hasil compile (jangan edit manual)
-  js/
-    engine.js          ← Render dialog/karakter/pilihan dari JSON
-    save.js            ← Simpan progress (localStorage + sync ke API kalau login)
-    auth.js             ← Login/daftar email & Google, cek sesi
-  images/
-    background/, characters/   ← Aset asli, tidak diubah
-
+index.html            Menu utama (login, lanjutkan, muat, pilih episode)
+play.html             Pemutar cerita
+router.php            Router untuk `php -S` (memblokir berkas internal)
+.htaccess             Pengaman untuk Apache
+api/                  Backend PHP (auth-email, auth-google, me, logout,
+                      get-progress, save-progress, client-config, config)
 data/
-  chapter1/
-    epsd1.json ... epsd6.json, epsd3a.json, epsd3b.json
-                        ← INI YANG DIEDIT BUAT NULIS/UBAH CERITA
-
-api/                   ← Backend kecil (PHP + SQLite)
-  config.php            ← Koneksi DB, auto-bikin tabel
-  auth-email.php        ← Daftar & login manual (email+password)
-  auth-google.php       ← Login via Google (auto-link ke email yang sama)
-  me.php                ← Cek sesi user yang lagi login
-  logout.php
-  save-progress.php     ← Simpan progress ke database (kalau login)
-  get-progress.php
-
-database/
-  game.db               ← File SQLite (dibuat otomatis saat pertama diakses)
-
-docs/
-  ASET_HILANG.md         ← Catatan 1 aset lama yang belum ada dari awal
+  chapters.json       Daftar episode untuk menu
+  chapter1/epsd*.json Isi cerita per episode
+database/             SQLite (dibuat otomatis; TIDAK di-commit)
+src/
+  css/                theme.css (warna & font) · game.css (pemutar) · ui.css (menu, modal, HUD)
+  js/                 engine · audio · save · auth · settings · ui · menu
+  audio/              bgm/*.mp3 · sfx/*.mp3
+  images/             background/ · characters/
+tools/                validate-story.js · audio/gen_audio.py
+docs/                 PRD · DESIGN · GIT_WORKFLOW · STORY_FORMAT · ASSETS
 ```
 
-## Format JSON cerita
+## Menambah episode
 
-**Episode linear sederhana** (contoh: episode 1, 2):
-```json
-{
-  "title": "Chapter 1",
-  "subtitle": "Episode 1",
-  "background": "/src/images/background/xxx.png",
-  "next": "epsd_2",
-  "dialogs": [
-    { "text": "Teks dialog..." },
-    { "text": "Sandhi ngomong...", "speaker": "Sandhi",
-      "character": { "src": "/src/images/characters/Sandhi/xxx.png", "position": "left" } }
-  ]
-}
+1. Buat `data/chapter1/epsd8.json` (format: [`docs/STORY_FORMAT.md`](docs/STORY_FORMAT.md)).
+2. Daftarkan di `data/chapters.json`.
+3. Pilih musik dengan field `"bgm"`, efek suara dengan `"sfx"` di baris dialog.
+4. `npm run validate` — pastikan tidak ada **ERROR**.
+5. Mainkan dari menu untuk mengecek alurnya.
+
+Tidak perlu mengubah engine maupun `index.html`.
+
+## Konfigurasi
+
+| Variabel lingkungan | Fungsi | Default |
+|---|---|---|
+| `GOOGLE_CLIENT_ID` | Client ID OAuth Google | ID yang tertanam di `api/config.php` |
+| `VN_DB_PATH` | Lokasi file SQLite | `database/game.db` |
+
+**Login Google:** di [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → OAuth client (Web) →
+*Authorized JavaScript origins* harus memuat **setiap alamat** tempat game dibuka
+(mis. `http://localhost`, `http://localhost:8000`, `https://domainmu.com`). Client ID bersifat publik, bukan rahasia.
+
+## Akun, keamanan & sinkronisasi (ringkas)
+
+- Tamu: semua di `localStorage` perangkat ini. Login: data digabung (**merge**) dengan server — progress dua perangkat tidak saling menimpa.
+- Keluar akun membersihkan data lokal (aman untuk perangkat bersama).
+- Hash password (`password_hash`), pembatas percobaan login, cookie sesi `HttpOnly`/`SameSite`, endpoint tulis hanya POST+JSON,
+  token Google diverifikasi (`aud`, `iss`, `exp`, `email_verified`), `database/` terblokir.
+- **Belum ada:** verifikasi email & lupa password (lihat roadmap di PRD). Wajib **HTTPS** bila dipublikasikan.
+
+Detail: [`docs/PRD.md`](docs/PRD.md) §7.
+
+## Validasi & pengujian
+
+```bash
+npm run validate     # cek JSON, aset, tujuan episode/scene, nama audio
+npm run audio        # buat ulang audio placeholder (butuh python3, numpy, scipy, ffmpeg)
 ```
+CI (GitHub Actions) menjalankan validator + lint PHP/JS di setiap push & Pull Request.
 
-**Episode dengan percabangan pilihan** (contoh: episode 5, 6):
-```json
-{
-  "background": "...",
-  "start": "initial",
-  "scenes": {
-    "initial": [
-      { "text": "...", "choices": [
-          { "label": "Opsi A", "next": "__scene:choiceA" },
-          { "label": "Opsi B", "next": "__scene:choiceB" }
-      ]}
-    ],
-    "choiceA": [ ... ],
-    "choiceB": [ ... ]
-  },
-  "next": "epsd_6"
-}
-```
+## Ganti tampilan
 
-Pakai `"next": "__scene:namaScene"` untuk pindah ke scene lain **di dalam
-episode yang sama** (percabangan cerita), atau `"next": "epsd_3a"` untuk
-pindah ke **file episode lain**.
+Semua warna & font ada di **`src/css/theme.css`**. Panduan lengkap: [`docs/DESIGN.md`](docs/DESIGN.md).
 
-## Nambah episode / chapter baru
+## Dokumen
 
-1. Bikin file JSON baru, misal `data/chapter1/epsd7.json`.
-2. Tambahkan tombolnya di `index.html` bagian `chapter-grid`.
-3. Selesai — tidak perlu sentuh `engine.js` atau `play.html` sama sekali.
+| Dokumen | Isi |
+|---|---|
+| [`docs/PRD.md`](docs/PRD.md) | Tujuan, kebutuhan, keamanan, roadmap |
+| [`docs/DESIGN.md`](docs/DESIGN.md) | Tema, token, tipografi, komponen, aksesibilitas, audio |
+| [`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md) | Branch, commit, PR, rilis, pemecahan masalah Git |
+| [`docs/STORY_FORMAT.md`](docs/STORY_FORMAT.md) | Format JSON cerita (untuk penulis) |
+| [`docs/ASSETS.md`](docs/ASSETS.md) | Status & konvensi gambar/audio, cara mengecilkan |
+| [`CHANGELOG.md`](CHANGELOG.md) | Riwayat perubahan |
 
-Untuk chapter baru, tinggal bikin folder `data/chapter2/` dan isi JSON
-dengan pola yang sama.
+## Catatan hosting
 
-## Login: Email vs Google
-
-Sistem akun mendukung dua cara masuk **dan otomatis nyambungin ke akun
-yang sama kalau emailnya cocok** (lihat `api/auth-google.php` dan
-`api/auth-email.php` — sudah ada penjelasan detail logikanya di komentar
-kode).
-
-**Sebelum Google Login bisa jalan**, kamu perlu:
-1. Bikin project di https://console.cloud.google.com
-2. Aktifkan OAuth Client ID (tipe Web Application)
-3. Ganti `GANTI_DENGAN_CLIENT_ID_GOOGLE_KAMU...` di **2 tempat**:
-   - `index.html` (bagian script Google Sign-In)
-   - `api/auth-google.php` (konstanta `GOOGLE_CLIENT_ID`)
-
-Sebelum itu diisi, tombol Google Login akan muncul tapi gagal saat
-diklik — bagian email/password dan mode "main tanpa akun" tetap berfungsi
-normal.
-
-## Database
-
-Cuma nyimpen data akun & progress, BUKAN cerita:
-- `users` — akun (email, nama, google_id, password_hash)
-- `progress` — episode terakhir + daftar episode yang sudah selesai
-- `choices` — riwayat pilihan (opsional, bisa dipakai nanti buat fitur statistik)
-
-File `database/game.db` otomatis dibuat pertama kali API diakses. Aman
-untuk di-backup dengan cara copy file itu saja.
-
-## Troubleshooting
-
-**Tombol Daftar/Masuk diam saja, nggak ada reaksi:**
-Kemungkinan besar extension `pdo_sqlite` di PHP kamu belum aktif (di XAMPP,
-default-nya nonaktif). Cara aktifin:
-1. Buka file `php.ini` (di XAMPP: `xampp/php/php.ini`)
-2. Cari baris `;extension=pdo_sqlite` dan `;extension=sqlite3`
-3. Hapus tanda titik-koma `;` di depan keduanya (uncomment)
-4. Restart Apache/PHP
-5. Coba lagi. Kalau masih gagal, buka Console browser (F12 → tab Console)
-   buat lihat pesan error detailnya.
-
-**Background/karakter nggak muncul, tapi teks dialog jalan normal:**
-Pastikan kamu pakai versi project ini (path aset di file JSON sudah
-relatif, bukan absolut) — versi sebelumnya sempat pakai path yang diawali
-`/` yang bikin gambar dicari dari root domain, bukan dari folder project.
-
-
-
-Semua dialog di file JSON adalah **teks asli** dari project sebelumnya
-(diambil langsung dari kode lama, bukan ditulis ulang/dummy), termasuk
-percabangan cewek/cowok di episode 3, dan 3 pilihan respons + jalur SP-1
-di episode 5, serta 2 rute Zafira di episode 6. Satu catatan aset yang
-belum lengkap dari project asli ada di `docs/ASET_HILANG.md`.
+- Butuh hosting **PHP + SQLite** untuk fitur akun. GitHub Pages hanya statis: mode tamu tetap jalan, login/sinkron tidak.
+- Aset gambar saat ini ±27 MB — kompres dulu ke WebP sebelum dipublikasikan ([`docs/ASSETS.md`](docs/ASSETS.md)).
+- Audio bawaan adalah placeholder hasil sintesis; ganti dengan karya final bila siap.

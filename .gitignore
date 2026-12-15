@@ -1,3 +1,19 @@
+# dependensi & build
 node_modules/
-database/game.db
+
+# DATA PEMAIN — jangan pernah di-commit (berisi email & hash password)
+database/*.db
+database/*.db-journal
+database/*.sqlite*
+
+# rahasia lokal
+.env
+.env.*
+*.local.php
+
+# sistem / editor
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

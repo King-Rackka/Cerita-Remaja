@@ -2,9 +2,11 @@
   "title": null,
   "subtitle": null,
   "background": "src/images/background/background-DepanSekolah-Pagi.png",
+  "bgm": "morning",
   "dialogs": [
     {
-      "text": "Hari pertama masuk sekolah baru pun tiba."
+      "text": "Hari pertama masuk sekolah baru pun tiba.",
+      "sfx": "bell"
     },
     {
       "text": "Kamu berdiri di depan gerbang sekolah, menyadari bahwa mulai hari ini, semuanya akan berbeda."
@@ -26,7 +28,8 @@
         "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
         "position": "left",
         "key": "sandhi"
-      }
+      },
+      "sfx": "footsteps"
     },
     {
       "text": "Jadi ini sekolah SMK Harapan Bangsa ",
@@ -71,7 +74,8 @@
         "src": "src/images/characters/Sandhi/Sandhi-(Muka Datar-SeragamSekolah).png",
         "position": "left",
         "key": "sandhi"
-      }
+      },
+      "sfx": "think"
     },
     {
       "text": "Ke ruang guru aja dulu dah, nanya kelas dimana sama ketemu ama kepala sekolah",

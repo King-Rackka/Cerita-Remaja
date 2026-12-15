@@ -2,6 +2,7 @@
   "title": "Chapter 1",
   "subtitle": "Episode 1",
   "background": "src/images/background/background-jalan-malam.png",
+  "bgm": "night",
   "next": "epsd_2",
   "dialogs": [
     {

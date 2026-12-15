@@ -1,77 +1,228 @@
 /* =========================================================
-   VNSave — urus progress pemain
-   Sekarang pakai localStorage. Kalau nanti sistem akun (email
-   /Google) jadi dipakai, tinggal isi fungsi syncToServer() di
-   bawah supaya progress juga terkirim ke api/save-progress.php
+   VNSave — progress, flag pilihan, teks yang sudah dibaca,
+   autosave + 3 slot simpan manual.
+   Disimpan di localStorage; kalau login, disinkronkan ke server
+   (api/get-progress.php & api/save-progress.php) dengan aturan merge
+   supaya main di beberapa perangkat tidak saling menimpa.
    ========================================================= */
-
 const VNSave = (() => {
-    const KEY = 'vn_progress';
+    const KEY = 'vn_data_v2';
+    const OLD_KEY = 'vn_progress';          // format lama (v1) — dimigrasi otomatis
+    const MANUAL_SLOTS = ['s1', 's2', 's3'];
+    const MAX_BACKLOG_SAVED = 30;
+    const MAX_TEXT = 300;
 
-    function read() {
+    let state = load();
+    let persistTimer = null;
+    let syncTimer = null;
+    let syncStatus = 'guest';              // guest | idle | syncing | ok | error
+    let lastSyncedAt = null;
+    const syncListeners = new Set();
+    const readSets = new Map();            // epKey -> Set("scene:idx")
+
+    /* ───────── storage ───────── */
+    function emptyState() {
+        return { v: 2, completed: [], flags: {}, read: {}, saves: {}, lastEpisode: null, updatedAt: null, owner: null };
+    }
+
+    function load() {
         try {
-            return JSON.parse(localStorage.getItem(KEY)) || { completed: [], lastEpisode: null, flags: {} };
-        } catch (e) {
-            return { completed: [], lastEpisode: null, flags: {} };
-        }
+            const raw = localStorage.getItem(KEY);
+            if (raw) return Object.assign(emptyState(), JSON.parse(raw));
+            const old = JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
+            if (old) {
+                const s = emptyState();
+                s.completed = Array.isArray(old.completed) ? old.completed : [];
+                s.flags = old.flags || {};
+                s.lastEpisode = old.lastEpisode || null;
+                s.updatedAt = old.updatedAt || null;
+                return s;
+            }
+        } catch (e) { /* data rusak -> mulai baru */ }
+        return emptyState();
     }
 
-    function write(data) {
-        localStorage.setItem(KEY, JSON.stringify(data));
-        syncToServer(data);
+    function persistNow() {
+        clearTimeout(persistTimer); persistTimer = null;
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('Gagal menyimpan lokal:', e); }
     }
+
+    function touch() {
+        state.updatedAt = new Date().toISOString();
+        if (!persistTimer) persistTimer = setTimeout(persistNow, 400);
+        queueSync();
+    }
+
+    function flush() { persistNow(); }
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+
+    /* ───────── progress ───────── */
+    function read() { return state; }
 
     function markComplete(episodeKey) {
-        const data = read();
-        if (!data.completed.includes(episodeKey)) data.completed.push(episodeKey);
-        data.lastEpisode = episodeKey;
-        data.updatedAt = new Date().toISOString();
-        write(data);
+        if (episodeKey && !state.completed.includes(episodeKey)) state.completed.push(episodeKey);
+        touch();
+    }
+    function isComplete(episodeKey) { return state.completed.includes(episodeKey); }
+    function setLastEpisode(key) { state.lastEpisode = key; touch(); }
+    function getLastEpisode() { return state.lastEpisode; }
+
+    /* ───────── flag pilihan ───────── */
+    function setFlag(key, value) { state.flags[key] = value; touch(); }
+    function getFlag(key) { return state.flags[key]; }
+    function getFlags() { return Object.assign({}, state.flags); }
+    function replaceFlags(obj) { state.flags = Object.assign({}, obj || {}); touch(); }
+
+    /* ───────── teks sudah dibaca (untuk skip) ───────── */
+    function setFor(epKey) {
+        if (!readSets.has(epKey)) readSets.set(epKey, new Set(state.read[epKey] || []));
+        return readSets.get(epKey);
+    }
+    function markRead(epKey, scene, idx) {
+        const set = setFor(epKey), k = (scene || '-') + ':' + idx;
+        if (set.has(k)) return;
+        set.add(k);
+        state.read[epKey] = Array.from(set);
+        touch();
+    }
+    function isRead(epKey, scene, idx) { return setFor(epKey).has((scene || '-') + ':' + idx); }
+
+    /* ───────── save slot ───────── */
+    function clean(snap) {
+        const s = Object.assign({}, snap);
+        s.backlog = (s.backlog || []).slice(-MAX_BACKLOG_SAVED).map(b => ({
+            speaker: b.speaker || '', text: String(b.text || '').slice(0, MAX_TEXT),
+            action: !!b.action, choice: !!b.choice, key: b.key || ''
+        }));
+        s.preview = String(s.preview || '').slice(0, 140);
+        s.savedAt = new Date().toISOString();
+        return s;
+    }
+    function autosave(snap) { state.saves.auto = clean(snap); touch(); }
+    function clearAutosave() { delete state.saves.auto; touch(); }
+    function saveSlot(slot, snap) {
+        if (!MANUAL_SLOTS.includes(slot)) return false;
+        state.saves[slot] = clean(snap); touch(); persistNow(); return true;
+    }
+    function getSlot(slot) { return state.saves[slot] || null; }
+    function deleteSlot(slot) { delete state.saves[slot]; touch(); persistNow(); }
+    function listSlots() {
+        return ['auto', ...MANUAL_SLOTS].map(id => ({ id, label: id === 'auto' ? 'Autosave' : 'Slot ' + id.slice(1), data: state.saves[id] || null }));
+    }
+    // titik "Lanjutkan": autosave terbaru; kalau tak ada, awal episode terakhir
+    function getContinue() {
+        if (state.saves.auto) return { type: 'save', slot: 'auto', data: state.saves.auto };
+        if (state.lastEpisode) return { type: 'episode', episode: state.lastEpisode.replace('epsd_', '') };
+        return null;
     }
 
-    // Simpan "keputusan" pemain (misal: rute cewek/cowok di episode 3) supaya
-    // episode lain nanti bisa baca dan menyesuaikan cerita.
-    // Contoh: VNSave.setFlag('route', 'cowok')
-    function setFlag(key, value) {
-        const data = read();
-        data.flags = data.flags || {};
-        data.flags[key] = value;
-        write(data);
+    /* ───────── sinkronisasi ke server ───────── */
+    function setSync(status) {
+        syncStatus = status;
+        if (status === 'ok') lastSyncedAt = new Date();
+        syncListeners.forEach(fn => { try { fn(status, lastSyncedAt); } catch (e) { console.error(e); } });
+    }
+    function onSync(fn) { syncListeners.add(fn); fn(syncStatus, lastSyncedAt); return () => syncListeners.delete(fn); }
+    function getSyncStatus() { return syncStatus; }
+    function loggedIn() { return (typeof VNAuth !== 'undefined' && VNAuth.isLoggedIn()); }
+
+    function exportData() {
+        const { owner, ...rest } = state;      // 'owner' hanya untuk lokal
+        return rest;
     }
 
-    function getFlag(key) {
-        const data = read();
-        return (data.flags || {})[key];
+    function mergeStates(a, b) {            // a = lokal, b = server
+        const ta = Date.parse(a.updatedAt || 0) || 0, tb = Date.parse(b.updatedAt || 0) || 0;
+        const newer = ta >= tb ? a : b, older = ta >= tb ? b : a;
+        const out = emptyState();
+        out.completed = Array.from(new Set([...(a.completed || []), ...(b.completed || [])]));
+        out.flags = Object.assign({}, older.flags || {}, newer.flags || {});
+        const eps = new Set([...Object.keys(a.read || {}), ...Object.keys(b.read || {})]);
+        eps.forEach(ep => { out.read[ep] = Array.from(new Set([...(a.read?.[ep] || []), ...(b.read?.[ep] || [])])); });
+        ['auto', ...MANUAL_SLOTS].forEach(id => {
+            const sa = a.saves?.[id], sb = b.saves?.[id];
+            const pick = !sa ? sb : !sb ? sa : (Date.parse(sa.savedAt) >= Date.parse(sb.savedAt) ? sa : sb);
+            if (pick) out.saves[id] = pick;
+        });
+        out.lastEpisode = newer.lastEpisode || older.lastEpisode || null;
+        out.updatedAt = ta >= tb ? a.updatedAt : b.updatedAt;
+        return out;
     }
 
-    function getFlags() {
-        const data = read();
-        return data.flags || {};
+    async function api(path, body) {
+        const res = await fetch(path, {
+            method: body ? 'POST' : 'GET',
+            headers: body ? { 'Content-Type': 'application/json' } : undefined,
+            credentials: 'same-origin',
+            body: body ? JSON.stringify(body) : undefined
+        });
+        let data = null;
+        try { data = await res.json(); } catch (e) { /* bukan JSON */ }
+        if (!res.ok || !data || data.ok === false) throw new Error((data && data.error) || 'HTTP ' + res.status);
+        return data;
     }
 
-    function getLastEpisode() {
-        return read().lastEpisode;
+    function queueSync() {
+        if (!loggedIn()) return;
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(push, 2500);
     }
 
-    function reset() {
-        localStorage.removeItem(KEY);
-    }
-
-    // Placeholder: kirim progress ke server kalau user sedang login.
-    // Diamkan (no-op) kalau belum ada sesi/akun aktif.
-    async function syncToServer(data) {
-        if (!window.VNAuth || !VNAuth.isLoggedIn()) return;
+    async function push() {
+        if (!loggedIn()) return;
+        clearTimeout(syncTimer);
+        persistNow();
+        setSync('syncing');
         try {
-            await fetch('api/save-progress.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify(data)
-            });
+            await api('api/save-progress.php', { data: exportData() });
+            setSync('ok');
         } catch (e) {
-            console.warn('Gagal sync progress ke server:', e);
+            console.warn('Sinkron gagal:', e);
+            setSync('error');
         }
     }
 
-    return { markComplete, getLastEpisode, reset, read, setFlag, getFlag, getFlags };
+    // Ambil data server, gabung dengan lokal, simpan, lalu kirim balik hasilnya
+    async function pull() {
+        if (!loggedIn()) { setSync('guest'); return false; }
+        const user = VNAuth.getUser();
+        setSync('syncing');
+        try {
+            // data lokal milik akun lain di perangkat ini? jangan digabung.
+            if (state.owner && state.owner !== user.id) { state = emptyState(); readSets.clear(); }
+            const res = await api('api/get-progress.php');
+            const remote = res.data;
+            state = remote ? Object.assign(emptyState(), mergeStates(state, remote)) : state;
+            state.owner = user.id;
+            readSets.clear();
+            persistNow();
+            await api('api/save-progress.php', { data: exportData() });
+            setSync('ok');
+            return true;
+        } catch (e) {
+            console.warn('Gagal tarik data server:', e);
+            setSync('error');
+            return false;
+        }
+    }
+
+    window.addEventListener('online', () => { if (loggedIn() && syncStatus === 'error') push(); });
+
+    // Dipanggil saat logout: data lokal dihapus supaya tidak bocor ke akun/orang lain di perangkat ini
+    function clearLocal() {
+        state = emptyState(); readSets.clear();
+        try { localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); } catch (e) { /* abaikan */ }
+        setSync('guest');
+    }
+    function reset() { clearLocal(); }
+
+    return {
+        read, markComplete, isComplete, setLastEpisode, getLastEpisode,
+        setFlag, getFlag, getFlags, replaceFlags,
+        markRead, isRead,
+        autosave, clearAutosave, saveSlot, getSlot, deleteSlot, listSlots, getContinue,
+        pull, push, queueSync, onSync, getSyncStatus, flush, clearLocal, reset,
+        MANUAL_SLOTS
+    };
 })();

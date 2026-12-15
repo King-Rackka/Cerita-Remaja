@@ -2,6 +2,7 @@
   "title": null,
   "subtitle": null,
   "background": "src/images/background/background-LorongSekolah-Pagi.jpg",
+  "bgm": "calm",
   "start": "initial",
   "scenes": {
     "initial": [
@@ -398,7 +399,8 @@
           "src": "src/images/characters/Siska(Guru-TU)/Siska-(Ngambek-SeragamGuru).png",
           "position": "right",
           "key": "siska"
-        }
+        },
+        "sfx": "awkward"
       },
       {
         "text": "Kamu kayaknya ga percaya gitu sama ibu sih",
