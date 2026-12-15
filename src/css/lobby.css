@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kaushan+Script&display=swap');
+:root{color-scheme:dark;--ink:#fff7ed;--accent:#ffc18a;--glass:rgba(32,32,46,.74);font-family:"DM Sans",system-ui,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh}
+button,a,input{font:inherit}
+button,a{color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffd4a6;outline-offset:4px}
+.lobby{position:relative;display:flex;flex-direction:column;isolation:isolate;overflow-x:hidden;background:#272334}
+.backdrop{position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(19,21,30,.78),rgba(25,23,34,.3) 34%,transparent 62%),linear-gradient(0deg,rgba(20,20,29,.35),transparent 24%),url('../images/menu/lobby-senja.webp') center center/cover no-repeat}
+.topbar{display:flex;justify-content:flex-end;padding:clamp(16px,3vw,42px) clamp(18px,4vw,64px) 0}
+nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+nav button,.actions button,.actions a{border:1px solid rgba(255,255,255,.3);background:var(--glass);text-decoration:none;backdrop-filter:blur(12px);transition:background .18s,transform .18s}
+nav button{border-radius:999px;padding:9px 16px;font-size:.9rem}
+button:hover,a:hover{filter:brightness(1.15)}
+.hero{margin:auto 0 auto clamp(24px,5vw,90px);padding:22px 0;width:min(390px,36vw)}
+.brand{margin-bottom:clamp(22px,4vh,50px);position:relative;width:fit-content}
+.brand h1{font-family:"Kaushan Script","Brush Script MT",cursive;font-weight:400;font-size:clamp(4rem,8.4vw,9rem);line-height:.88;letter-spacing:-.065em;margin:0;text-shadow:0 3px 18px #1c1a28aa}
+.brand-line{display:block;width:76%;height:4px;margin:10px 0 0 auto;background:#fff3e4;border-radius:100%;transform:rotate(-5deg)}
+.brand p{margin:12px 0 0;text-align:right;font-size:clamp(1rem,1.7vw,1.7rem);letter-spacing:.04em}
+.actions{display:grid;gap:12px}
+.actions button,.actions a{display:flex;align-items:center;gap:18px;border-radius:999px;padding:14px 24px;font-weight:700;font-size:clamp(1rem,1.5vw,1.35rem);min-height:56px;text-align:left}
+.actions span{font-size:1.5em;line-height:1;width:1.2em;text-align:center}
+.lobby i[data-icon]{display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.25em;font-style:normal;flex:none}
+.lobby i[data-icon] svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lobby-nav button{display:inline-flex;align-items:center;gap:7px}
+.actions .primary{background:var(--accent);color:#28202a;border-color:#ffcf9f}
+footer{padding:16px clamp(24px,5vw,90px);font-size:.8rem;opacity:.85}
+#notice{min-height:1.2em;margin:8px 0 0;font-size:.85rem}
+dialog{width:min(92vw,460px);background:#272737;color:var(--ink);border:1px solid #656176;border-radius:20px;padding:24px;box-shadow:0 12px 60px #0007}
+dialog::backdrop{background:#141322a0;backdrop-filter:blur(5px)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.panel-head h2{margin:0;font-size:1.4rem}
+.panel-head button{background:none;border:0;font-size:1.7rem}
+#panelBody{display:grid;gap:12px}
+#panelBody input:not([type=range]),#panelBody button,.chapter-card{padding:12px;border:1px solid #ffffff35;border-radius:12px;background:#ffffff10;color:inherit}
+#panelBody label{display:grid;gap:8px}
+.catalog{background:linear-gradient(135deg,#29263b,#493349);padding:clamp(20px,5vw,72px);min-height:100vh}
+.catalog main{max-width:1000px;margin:auto}
+.back-link{display:inline-block;margin-bottom:20px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.chapter-card{display:block;text-decoration:none;background:#ffffff12}
+.chapter-card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+.chapter-card h2{font-size:1.15rem}
+@media(max-width:700px){
+ .backdrop{background-position:62% center;background-image:linear-gradient(90deg,#171624bb,#17162422),linear-gradient(0deg,#171624ef,transparent 70%),url('../images/menu/lobby-senja.webp')}
+ .topbar{padding:12px}
+ nav button{padding:8px 10px;font-size:.8rem}
+ .hero{width:min(78vw,340px);margin:auto 0 14px 20px;padding:12px 0}
+ .brand h1{font-size:clamp(4rem,17vw,7rem)}
+ .actions button,.actions a{padding:12px 18px;min-height:48px}
+ footer{padding:12px 20px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.lobby,.catalog{font-family:"DM Sans",system-ui,sans-serif}
