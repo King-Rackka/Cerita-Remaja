@@ -124,6 +124,16 @@ const VNUI = (() => {
             input.checked = !!s()[key];
             return h('div', { class: 'set-row' }, h('label', null, label), h('span', { class: 'switch' }, input, h('span')));
         };
+        const dropdown = (label, key, options) => {
+            const select = h('select', { class: 'settings-select', 'aria-label': label });
+            options.forEach(([text, value]) => select.append(h('option', { value: String(value) }, text)));
+            select.value = String(s()[key]);
+            select.addEventListener('change', () => {
+                S.set(key, Number(select.value));
+                if (typeof VNAudio !== 'undefined') VNAudio.playSfx('click');
+            });
+            return h('div', { class: 'set-row setting-dropdown' }, h('label', null, label), select);
+        };
         const segment = (label, key, options) => {
             const wrap = h('span', { class: 'seg', role: 'group', 'aria-label': label });
             options.forEach(([text, value]) => {
@@ -136,10 +146,29 @@ const VNUI = (() => {
         };
         const pct = v => Math.round(v * 100) + '%';
 
+        const lobbyAudioGroup = window.VNLobbyAudio ? h('div', { class: 'set-group lobby-audio-settings' },
+            h('h3', null, 'Suara lobby'),
+            (() => {
+                const input = h('input', { type: 'checkbox', 'aria-label': 'Musik lobby', onchange: e => VNLobbyAudio.setEnabled(e.target.checked) });
+                input.checked = VNLobbyAudio.isEnabled();
+                return h('div', { class: 'set-row' }, h('label', null, 'Musik latar lobby'), h('span', { class: 'switch' }, input, h('span')));
+            })(),
+            (() => {
+                const input = h('input', { type: 'range', min: '0', max: '100', value: String(VNLobbyAudio.getVolume() * 100), 'aria-label': 'Volume musik lobby', oninput: e => VNLobbyAudio.setVolume(Number(e.target.value) / 100) });
+                const row = h('div', { class: 'set-row lobby-volume-row' }, h('label', null, 'Volume musik lobby'), h('span', { class: 'val' }, Math.round(VNLobbyAudio.getVolume() * 100) + '%'), input);
+                input.addEventListener('input', () => { row.querySelector('.val').textContent = input.value + '%'; });
+                return row;
+            })(),
+            (() => {
+                const input = h('input', { type: 'checkbox', 'aria-label': 'Efek suara tombol', onchange: e => VNLobbyAudio.setEffectsEnabled(e.target.checked) });
+                input.checked = VNLobbyAudio.areEffectsEnabled();
+                return h('div', { class: 'set-row' }, h('label', null, 'Efek suara tombol'), h('span', { class: 'switch' }, input, h('span')));
+            })()) : null;
+
         const body = h('div', null,
             h('div', { class: 'set-group' }, h('h3', null, 'Teks'),
-                range('Kecepatan teks', 'textSpeed', 0, 4, 1, v => S.SPEED_LABELS[v]),
-                range('Kecepatan auto-play', 'autoSpeed', 0, 4, 1, v => ['Sangat lambat', 'Lambat', 'Normal', 'Cepat', 'Sangat cepat'][v]),
+                dropdown('Kecepatan teks', 'textSpeed', S.SPEED_LABELS.map((label, i) => [label, i])),
+                dropdown('Kecepatan auto-play', 'autoSpeed', ['Sangat lambat', 'Lambat', 'Normal', 'Cepat', 'Sangat cepat'].map((label, i) => [label, i])),
                 segment('Ukuran teks', 'textSize', [['Kecil', 0.9], ['Normal', 1], ['Besar', 1.15]]),
                 toggle('Skip juga teks yang belum dibaca', 'skipUnread'),
                 toggle('Bunyi "tik" saat teks diketik', 'typeBlip')),
@@ -147,7 +176,8 @@ const VNUI = (() => {
                 range('Volume utama', 'volMaster', 0, 1, 0.05, pct),
                 range('Musik latar', 'volBgm', 0, 1, 0.05, pct),
                 range('Efek suara', 'volSfx', 0, 1, 0.05, pct),
-                toggle('Bisukan semua suara', 'muted')));
+                toggle('Bisukan semua suara', 'muted')),
+            lobbyAudioGroup);
         const reset = h('button', { class: 'btn btn-sm', onclick: () => { S.reset(); m.close(); openSettings(); toast('Pengaturan dikembalikan ke default'); } }, 'Kembalikan default');
         const done = h('button', { class: 'btn btn-primary', onclick: () => m.close() }, 'Selesai');
         const m = openModal({ title: 'Pengaturan', body, footer: [reset, done] });
@@ -217,3 +247,4 @@ const VNUI = (() => {
 
     return { icon, h, toast, openModal, confirmDialog, openSettings, openSlots, openBacklog, isModalOpen, onModalChange, fmtDate };
 })();
+
