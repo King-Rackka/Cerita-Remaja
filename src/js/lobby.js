@@ -57,7 +57,7 @@
       const containerWidth = target.getBoundingClientRect().width || 380;
       const width = Math.min(400, Math.max(200, Math.floor(containerWidth)));
       window.google.accounts.id.renderButton(target, {
-        theme: 'filled_black',
+        theme: 'outline',
         shape: 'pill',
         size: 'large',
         text: 'continue_with',

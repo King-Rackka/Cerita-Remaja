@@ -315,7 +315,8 @@ footer {
 .auth-modal-backdrop .modal {
   position: relative;
   width: min(93vw, 860px);
-  max-height: calc(100dvh - 36px);
+  height: min(560px, calc(100dvh - 36px));
+  max-height: min(560px, calc(100dvh - 36px));
   overflow: hidden;
   border: 1px solid rgba(255, 232, 214, 0.34);
   border-radius: 26px;
@@ -341,6 +342,9 @@ footer {
 .auth-modal-backdrop .modal-body {
   padding: 0;
   max-height: calc(100dvh - 36px);
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -372,8 +376,9 @@ footer {
 
 .auth-layout {
   display: grid;
+  height: 100%;
   grid-template-columns: 0.87fr 1.13fr;
-  min-height: min(535px, 82dvh);
+  min-height: 0;
 }
 
 .auth-brand {
@@ -907,7 +912,9 @@ footer {
   /* Bentuk Modal Melayang Ukuran Sedang untuk Mobile (Hanya Panel Kanan) */
   .auth-modal-backdrop {
     padding: 16px;
-    background: rgba(18, 15, 28, 0.72);
+    background:
+      linear-gradient(180deg, rgba(20, 17, 30, 0.48), rgba(25, 21, 34, 0.78)),
+      url('../images/menu/login-brand.webp') center / cover no-repeat;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
   }
@@ -915,10 +922,13 @@ footer {
   .auth-modal-backdrop .modal {
     width: 100%;
     max-width: 400px;
-    max-height: calc(100dvh - 32px);
+    height: min(635px, calc(100dvh - 32px));
+    max-height: min(635px, calc(100dvh - 32px));
     border: 1px solid rgba(255, 232, 214, 0.35);
     border-radius: 24px;
-    background: linear-gradient(155deg, rgba(52, 47, 63, 0.94), rgba(33, 30, 44, 0.96));
+    background: rgba(37, 32, 46, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     box-shadow: 0 24px 64px rgba(8, 6, 16, 0.72);
   }
 
@@ -928,12 +938,15 @@ footer {
   }
 
   .auth-modal-backdrop .modal-body {
-    max-height: calc(100dvh - 32px);
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
     overflow-y: auto;
   }
 
   .auth-layout {
     display: block;
+    height: 100%;
     min-height: 0;
   }
 
@@ -943,9 +956,11 @@ footer {
 
   .auth-panel {
     width: 100%;
-    min-height: 0;
+    height: 100%;
+    min-height: 100%;
+    box-sizing: border-box;
     padding: 25px 20px 22px;
-    background: transparent;
+    background: linear-gradient(155deg, rgba(52, 47, 63, 0.24), rgba(33, 30, 44, 0.48));
   }
 
   .auth-heading {
