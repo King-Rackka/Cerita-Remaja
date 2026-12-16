@@ -6,8 +6,10 @@
    supaya main di beberapa perangkat tidak saling menimpa.
    ========================================================= */
 const VNSave = (() => {
-    const KEY = 'vn_data_v2';
-    const OLD_KEY = 'vn_progress';          // format lama (v1) — dimigrasi otomatis
+    const devSession = typeof VNDev !== 'undefined' && VNDev.isSession;
+    const storage = devSession ? sessionStorage : localStorage;
+    const KEY = devSession ? VNDev.storageKey : 'vn_data_v2';
+    const OLD_KEY = devSession ? 'vn_dev_legacy' : 'vn_progress';
     const MANUAL_SLOTS = ['s1', 's2', 's3'];
     const MAX_BACKLOG_SAVED = 30;
     const MAX_TEXT = 300;
@@ -27,9 +29,9 @@ const VNSave = (() => {
 
     function load() {
         try {
-            const raw = localStorage.getItem(KEY);
+            const raw = storage.getItem(KEY);
             if (raw) return Object.assign(emptyState(), JSON.parse(raw));
-            const old = JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
+            const old = JSON.parse(storage.getItem(OLD_KEY) || 'null');
             if (old) {
                 const s = emptyState();
                 s.completed = Array.isArray(old.completed) ? old.completed : [];
@@ -44,7 +46,7 @@ const VNSave = (() => {
 
     function persistNow() {
         clearTimeout(persistTimer); persistTimer = null;
-        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('Gagal menyimpan lokal:', e); }
+        try { storage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('Gagal menyimpan lokal:', e); }
     }
 
     function touch() {
@@ -136,7 +138,7 @@ const VNSave = (() => {
     }
     function onSync(fn) { syncListeners.add(fn); fn(syncStatus, lastSyncedAt); return () => syncListeners.delete(fn); }
     function getSyncStatus() { return syncStatus; }
-    function loggedIn() { return (typeof VNAuth !== 'undefined' && VNAuth.isLoggedIn()); }
+    function loggedIn() { return !devSession && (typeof VNAuth !== 'undefined' && VNAuth.isLoggedIn()); }
 
     function exportData() {
         const { owner, ...rest } = state;      // 'owner' hanya untuk lokal
@@ -224,7 +226,7 @@ const VNSave = (() => {
     // Dipanggil saat logout: data lokal dihapus supaya tidak bocor ke akun/orang lain di perangkat ini
     function clearLocal() {
         state = emptyState(); readSets.clear();
-        try { localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); } catch (e) { /* abaikan */ }
+        try { storage.removeItem(KEY); storage.removeItem(OLD_KEY); } catch (e) { /* abaikan */ }
         setSync('guest');
     }
     function reset() { clearLocal(); }

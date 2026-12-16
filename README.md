@@ -18,6 +18,8 @@ Visual novel berbasis web bertema kehidupan sekolah. Kamu berperan sebagai **San
 
 ## Menjalankan (lokal)
 
+Untuk menguji episode dan kondisi hubungan melalui alat pengembangan, lihat [Mode pengembangan](docs/DEVELOPMENT_MODE.md). Mode ini nonaktif secara default.
+
 Butuh **PHP 8+** dengan ekstensi `pdo_sqlite` (sudah aktif di Laragon/XAMPP). Node.js hanya untuk validator (opsional).
 
 ### Opsi A — Laragon / XAMPP (Apache)

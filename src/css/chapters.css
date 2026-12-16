@@ -42,6 +42,9 @@ svg { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-wi
   backdrop-filter: blur(12px);
 }
 .chapter-home { width: 46px; padding: 0; }
+.chapter-nav[hidden] { display: none; }
+.chapter-header { gap: .7rem; flex-wrap: wrap; }
+.chapter-header .chapter-home { margin-left: auto; }
 .chapter-heading h1, .preview-content h2 { margin: 0; line-height: 1.15; }
 .chapter-heading h1 { font-size: clamp(1.65rem, 3vw, 3rem); text-shadow: 0 2px 12px #25202b; }
 .chapter-eyebrow { margin: 0 0 .35rem; font-size: .76rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: #ffe1c8; }

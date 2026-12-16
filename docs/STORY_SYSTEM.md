@@ -1,5 +1,7 @@
 # Panduan sistem pilihan dan hubungan
 
+Untuk mencoba episode dan kondisi tertentu secara terpisah dari progres pemain, lihat [Mode pengembangan](DEVELOPMENT_MODE.md).
+
 Panduan ini menjadi patokan penulis Cerita Remaja untuk membuat pilihan yang berdampak lintas episode dan chapter. Contoh di bawah bersifat ilustrasi dan belum diterapkan ke naskah yang ada.
 
 ## Konsep
