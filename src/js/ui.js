@@ -57,7 +57,7 @@ const VNUI = (() => {
         const prevFocus = document.activeElement;
         const closeBtn = h('button', { class: 'icon-btn', 'aria-label': 'Tutup', html: icon('x') });
         const bodyEl = h('div', { class: 'modal-body' }, body);
-        const modal = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, style: wide ? 'width:min(100%,680px)' : null },
+        const modal = h('div', { class: 'modal' + (wide ? ' modal-wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
             h('div', { class: 'modal-head' }, h('h2', null, title), closeBtn),
             bodyEl,
             footer && footer.length ? h('div', { class: 'modal-foot' }, footer) : null);
@@ -181,6 +181,7 @@ const VNUI = (() => {
         const reset = h('button', { class: 'btn btn-sm', onclick: () => { S.reset(); m.close(); openSettings(); toast('Pengaturan dikembalikan ke default'); } }, 'Kembalikan default');
         const done = h('button', { class: 'btn btn-primary', onclick: () => m.close() }, 'Selesai');
         const m = openModal({ title: 'Pengaturan', body, footer: [reset, done] });
+        if (document.body.classList.contains('lobby')) m.root.classList.add('lobby-settings-backdrop');
         return m;
     }
 

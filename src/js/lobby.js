@@ -88,7 +88,7 @@
     const googleTarget = h('div', { class: 'google-target' });
     const remember = h('label', { class: 'remember-row' }, h('input', { type: 'checkbox', id: 'rememberAccount' }), h('span', null, 'Ingat saya'));
     const form = h('form', { class: 'auth-form' }, nameField, emailField, passwordField, confirmField,
-      h('div', { class: 'auth-options' }, remember, h('button', { class: 'auth-switch forgot-link', type: 'button', onclick: () => { status.textContent = 'Pemulihan kata sandi dapat dilakukan melalui layanan akun.'; } }, 'Lupa kata sandi?')),
+      h('div', { class: 'auth-options' }, remember, h('button', { class: 'auth-switch forgot-link', type: 'button', onclick: () => { status.textContent = 'Fitur lupa kata sandi belum tersedia.'; } }, 'Lupa kata sandi?')),
       agreement, submit, h('div', { class: 'auth-divider' }, h('span', null, 'atau')), googleTarget,
       h('p', { class: 'auth-switch-row' }, h('span', null, 'Belum punya akun? '), switchMode), status);
     const brand = h('div', { class: 'auth-brand' }, h('img', { class: 'auth-brand-art', src: 'src/images/menu/login-brand.webp', alt: 'Cerita Remaja — Visual Novel, dengan latar SMK Harapan Bangsa saat senja' }));
@@ -104,7 +104,7 @@
       remember.parentElement.hidden = registering; form.querySelector('.auth-options').hidden = registering;
       form.querySelector('.auth-switch-row span').textContent = registering ? 'Sudah punya akun? ' : 'Belum punya akun? ';
       switchMode.textContent = registering ? 'Masuk' : 'Buat akun baru'; status.textContent = '';
-      googleTarget.hidden = registering; if (!registering) renderGoogle(googleTarget);
+      renderGoogle(googleTarget);
       email.placeholder = 'Email'; email.autocomplete = 'email';
     };
     switchMode.onclick = switchView;
