@@ -12,28 +12,7 @@
   document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icons[el.dataset.icon] || ''; });
   const btn = (text, callback, className = 'btn') => h('button', { class: className, type: 'button', onclick: callback }, text);
 
-  function showSettings() {
-    const musicToggle = btn('', () => { VNLobbyAudio.setEnabled(!VNLobbyAudio.isEnabled()); refresh(); }, 'setting-toggle');
-    const effectsToggle = btn('', () => { VNLobbyAudio.setEffectsEnabled(!VNLobbyAudio.areEffectsEnabled()); refresh(); }, 'setting-toggle');
-    const volume = h('input', { type: 'range', min: '0', max: '100', value: String(VNLobbyAudio.getVolume() * 100), 'aria-label': 'Volume musik lobby' });
-    const volumeRow = h('label', { class: 'setting-row' }, h('span', null, 'Volume musik'), volume);
-    const masterVolume = h('input', { type: 'range', min: '0', max: '100', value: String(VNSettings.get('volMaster') * 100), 'aria-label': 'Volume utama' });
-    const masterRow = h('label', { class: 'setting-row' }, h('span', null, 'Volume utama cerita'), masterVolume);
-    const speed = h('select', { class: 'setting-select', 'aria-label': 'Kecepatan teks' });
-    VNSettings.SPEED_LABELS.forEach((label, i) => speed.append(h('option', { value: String(i) }, label)));
-    speed.value = String(VNSettings.get('textSpeed'));
-    speed.addEventListener('change', () => VNSettings.set('textSpeed', Number(speed.value)));
-    function refresh() {
-      musicToggle.textContent = 'Musik lobby · ' + (VNLobbyAudio.isEnabled() ? 'Aktif' : 'Nonaktif');
-      effectsToggle.textContent = 'Suara tombol · ' + (VNLobbyAudio.areEffectsEnabled() ? 'Aktif' : 'Nonaktif');
-      volumeRow.hidden = !VNLobbyAudio.isEnabled();
-    }
-    volume.addEventListener('input', () => VNLobbyAudio.setVolume(Number(volume.value) / 100));
-    masterVolume.addEventListener('input', () => VNSettings.set('volMaster', Number(masterVolume.value) / 100));
-    const content = h('div', { class: 'settings-content' }, h('p', { class: 'settings-intro' }, 'Atur suasana bermain sesuai keinginanmu.'), musicToggle, volumeRow, effectsToggle, masterRow,
-      h('label', { class: 'setting-row' }, h('span', null, 'Kecepatan teks cerita'), speed));
-    refresh(); VNUI.openModal({ title: 'Pengaturan', body: content });
-  }
+  function showSettings() { VNUI.openSettings(); }
 
   const openLoad = () => VNUI.openSlots({ mode: 'load', onLoad: (slot, d) => { location.href = 'play.html?' + new URLSearchParams({ chapter: d.chapter, episode: d.episode, load: slot }); } });
   $('continueButton').onclick = () => {
@@ -48,15 +27,12 @@
   document.querySelector('[data-panel="settings"]').onclick = showSettings;
   document.querySelector('[data-panel="credits"]').onclick = () => {
     const content = h('div', { class: 'credits-content' },
-      h('p', { class: 'credits-lead' }, 'Cerita tentang pertemanan, masa sekolah, dan pilihan yang membentuk perjalanan Sandhi.'),
-      h('div', { class: 'credit-row' }, h('span', null, 'Ide, cerita, dan karakter'), h('strong', null, 'Tim Cerita Remaja')),
-      h('div', { class: 'credit-row' }, h('span', null, 'Pengembangan web dan game'), h('strong', null, 'Raditya Meyka Harry Shandiva')),
-      h('div', { class: 'credit-row' }, h('span', null, 'Desain antarmuka'), h('strong', null, 'Proyek Cerita Remaja')),
-      h('div', { class: 'credit-row' }, h('span', null, 'Teknologi'), h('strong', null, 'HTML · CSS · JavaScript')),
-      h('div', { class: 'credit-row' }, h('span', null, 'Ilustrasi lobby'), h('strong', null, 'Dibuat dengan bantuan AI')),
-      h('div', { class: 'credit-row' }, h('span', null, 'Musik dan efek tombol'), h('strong', null, 'Sintesis audio dalam game')),
-      h('a', { class: 'credits-repo', href: 'https://github.com/King-Rackka/Cerita-Remaja', target: '_blank', rel: 'noopener noreferrer' }, 'Lihat repositori project ↗'),
-      h('p', { class: 'credits-foot' }, 'Terima kasih sudah bermain dan mengikuti cerita ini.'));
+      h('section', { class: 'credits-story' },
+        h('span', { class: 'credits-kicker' }, 'Tentang game'),
+        h('p', { class: 'credits-lead' }, 'Cerita Remaja mengikuti Sandhi, murid pindahan di SMK Harapan Bangsa. Ia menjalani kehidupan sekolah, membangun pertemanan, dan menghadapi pilihan yang membentuk kisahnya.')),
+      h('section', { class: 'credits-developer' },
+        h('span', { class: 'credits-kicker' }, 'Pengembang'),
+        h('strong', { class: 'credits-name' }, 'Raditya Meyka Harry Shandiva')));
     VNUI.openModal({ title: 'Kredit', body: content });
   };
 
@@ -115,7 +91,7 @@
       h('div', { class: 'auth-options' }, remember, h('button', { class: 'auth-switch forgot-link', type: 'button', onclick: () => { status.textContent = 'Pemulihan kata sandi dapat dilakukan melalui layanan akun.'; } }, 'Lupa kata sandi?')),
       agreement, submit, h('div', { class: 'auth-divider' }, h('span', null, 'atau')), googleTarget,
       h('p', { class: 'auth-switch-row' }, h('span', null, 'Belum punya akun? '), switchMode), status);
-    const brand = h('div', { class: 'auth-brand' }, h('div', { class: 'auth-brand-title' }, 'Cerita', h('br'), 'Remaja'), h('span', { class: 'auth-brand-underline' }), h('p', null, 'Visual Novel'));
+    const brand = h('div', { class: 'auth-brand' }, h('img', { class: 'auth-brand-art', src: 'src/images/menu/login-brand.webp', alt: 'Cerita Remaja — Visual Novel, dengan latar SMK Harapan Bangsa saat senja' }));
     const authHeading = h('h2', null, 'Masuk ke Akun');
     const content = h('div', { class: 'auth-layout' }, brand, h('section', { class: 'auth-panel' }, h('div', { class: 'auth-heading' }, authHeading, titleLine), form));
     const modal = VNUI.openModal({ title: '', body: content, wide: true }); modal.root.classList.add('auth-modal-backdrop');
