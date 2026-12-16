@@ -55,7 +55,7 @@ if ($action === 'login') {
 
     if (!$valid) {
         recordFailedAttempt($pdo, $email);
-        jsonResponse(['ok' => false, 'error' => 'Email atau password salah'], 401);
+        jsonResponse(['ok' => false, 'error' => 'Email atau password salah. Jika akun dibuat dengan Google, pilih tombol Google.'], 401);
     }
 
     if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
