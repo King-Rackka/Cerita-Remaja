@@ -10,16 +10,318 @@
     account: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-8 16-8 16 0"/></svg>'
   };
   document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icons[el.dataset.icon] || ''; });
-  const btn = (text, callback, className = 'btn') => h('button', { class: className, type: 'button', onclick: callback }, text);
+
+  function decorateModal(modal, extraClass) {
+    if (!modal?.root) return modal;
+    modal.root.classList.add('lobby-styled-modal');
+    if (extraClass) modal.root.classList.add(extraClass);
+    return modal;
+  }
 
   function showSettings() { VNUI.openSettings(); }
 
-  const openLoad = () => VNUI.openSlots({
-    mode: 'load',
-    onLoad: (slot, d) => {
-      location.href = 'play.html?' + new URLSearchParams({ chapter: d.chapter, episode: d.episode, load: slot });
+  /* ==================== HELPER BACA DATA SLOT SIMPANAN ==================== */
+  function formatSaveDate(raw) {
+    if (!raw) return '';
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return String(raw);
+    return d.toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    }) + ', ' + d.toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).replace('.', ':');
+  }
+
+  function formatPlaytime(sec) {
+    const total = Number(sec);
+    if (!Number.isFinite(total) || total <= 0) return '';
+    const hrs = Math.floor(total / 3600);
+    const mins = Math.floor((total % 3600) / 60);
+    if (hrs > 0) return `${hrs} jam ${mins} mnt`;
+    return `${Math.max(1, mins)} mnt`;
+  }
+
+  function readSlotData(slotKey) {
+    try {
+      if (typeof VNSave?.getSlot === 'function') return VNSave.getSlot(slotKey) || null;
+      if (typeof VNSave?.read === 'function') return VNSave.read(slotKey) || null;
+      if (typeof VNSave?.list === 'function') {
+        const all = VNSave.list();
+        if (all && typeof all === 'object') return all[slotKey] || null;
+      }
+      const candidates = [
+        `vn_save_${slotKey}`,
+        `cerita_remaja_save_${slotKey}`,
+        `save_${slotKey}`
+      ];
+      for (const k of candidates) {
+        const raw = localStorage.getItem(k);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      }
+      const bundleRaw = localStorage.getItem('vn_saves') || localStorage.getItem('cerita_remaja_saves');
+      if (bundleRaw) {
+        const bundle = JSON.parse(bundleRaw);
+        if (bundle && typeof bundle === 'object') return bundle[slotKey] || null;
+      }
+    } catch (_) {
+      return null;
     }
-  });
+    return null;
+  }
+
+  const openLoad = () => {
+    const defaultThumb = 'src/images/menu/lobby-senja.webp';
+    const slotDefs = [
+      { key: 'auto', label: 'Autosave', isAuto: true },
+      { key: '1', label: 'Slot 1', isAuto: false },
+      { key: '2', label: 'Slot 2', isAuto: false },
+      { key: '3', label: 'Slot 3', isAuto: false }
+    ];
+
+    const slots = slotDefs.map(def => {
+      const data = readSlotData(def.key);
+      if (!data) {
+        return { ...def, empty: true, data: null };
+      }
+      const chapterNum = data.chapter || '1';
+      const chapterLabel = data.chapterTitle || `Chapter ${chapterNum}`;
+      const episodeTitle = data.episodeTitle || data.title || (data.episode ? `Episode ${data.episode}` : 'Babak Tersimpan');
+      const fullTitle = `${def.label} — ${chapterLabel} • ${episodeTitle}`;
+      const previewHeading = `${def.label} — ${episodeTitle}`;
+      const dateText = formatSaveDate(data.savedAt || data.updatedAt || data.timestamp || data.date);
+      const durationText = data.durationText || formatPlaytime(data.playtime || data.duration);
+      const snippet = data.snippet || data.summary || data.location || data.scene || data.line || 'Melanjutkan cerita...';
+      const thumb = data.thumbnail || data.thumb || data.bg || defaultThumb;
+      return {
+        ...def,
+        empty: false,
+        data,
+        chapterLabel,
+        fullTitle,
+        previewHeading,
+        dateText: dateText || 'Tersimpan',
+        durationText,
+        snippet,
+        thumb
+      };
+    });
+
+    const firstFilledIdx = slots.findIndex(s => !s.empty);
+    let selectedIdx = firstFilledIdx >= 0 ? firstFilledIdx : 0;
+
+    const slotsCol = h('div', { class: 'load-slots-col' });
+    const previewCol = h('aside', { class: 'load-preview-col' });
+
+    function loadSlotNow(slotItem) {
+      if (!slotItem || slotItem.empty || !slotItem.data) return;
+      const d = slotItem.data;
+      location.href = 'play.html?' + new URLSearchParams({
+        chapter: d.chapter || '1',
+        episode: d.episode || '1',
+        load: slotItem.key
+      });
+    }
+
+    function renderPreview() {
+      const current = slots[selectedIdx];
+      previewCol.innerHTML = '';
+
+      const frame = h('div', { class: 'load-preview-frame' + (current.empty ? ' is-empty' : '') },
+        h('img', {
+          src: current.empty ? defaultThumb : current.thumb,
+          alt: current.empty ? current.label : current.fullTitle
+        })
+      );
+
+      const details = h('ul', { class: 'load-preview-details' });
+
+      if (current.empty) {
+        details.append(
+          h('li', null,
+            h('span', {
+              html: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+            }),
+            h('span', null, 'Belum ada data tersimpan')
+          ),
+          h('li', null,
+            h('span', {
+              html: '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'
+            }),
+            h('span', null, 'Mulai cerita dan simpan permainanmu di slot ini.')
+          )
+        );
+      } else {
+        details.append(
+          h('li', null,
+            h('span', {
+              html: '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+            }),
+            h('span', null, current.chapterLabel)
+          )
+        );
+        if (current.dateText) {
+          details.append(
+            h('li', null,
+              h('span', {
+                html: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+              }),
+              h('span', null, current.dateText)
+            )
+          );
+        }
+        if (current.durationText) {
+          details.append(
+            h('li', null,
+              h('span', {
+                html: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>'
+              }),
+              h('span', null, current.durationText)
+            )
+          );
+        }
+        details.append(
+          h('li', null,
+            h('span', {
+              html: '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'
+            }),
+            h('span', null, current.snippet)
+          )
+        );
+      }
+
+      const bodyWrap = h('div', { class: 'load-preview-body' });
+      if (!current.empty) {
+        bodyWrap.append(h('span', { class: 'load-preview-chapter' }, current.chapterLabel));
+      }
+      bodyWrap.append(
+        h('h3', { class: 'load-preview-title' }, current.empty ? `${current.label} — Kosong` : current.previewHeading),
+        details
+      );
+
+      if (!current.empty) {
+        const playNowBtn = h('button', {
+          class: 'btn btn-primary load-preview-cta',
+          type: 'button',
+          onclick: () => loadSlotNow(current)
+        },
+          h('span', { html: '<svg viewBox="0 0 24 24" width="13" height="13"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg>' }),
+          h('span', null, 'Muat Simpanan Ini')
+        );
+        bodyWrap.append(playNowBtn);
+      }
+
+      const ornament = h('div', {
+        class: 'load-ornament',
+        'aria-hidden': 'true',
+        html: `<svg viewBox="0 0 130 85" fill="none">
+          <path d="M6 76 C 34 78, 56 66, 62 52 C 67 40, 52 36, 48 46 C 44 56, 62 66, 86 48" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M78 24 L118 14 L98 44 L91 32 L78 24 Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M118 14 L91 32 L92 42 L98 36" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="M108 66 C113 58, 122 57, 126 62 C121 68, 113 70, 108 66 Z" fill="currentColor" fill-opacity="0.35"/>
+          <path d="M95 75 C98 70, 104 69, 107 73 C103 77, 98 78, 95 75 Z" fill="currentColor" fill-opacity="0.28"/>
+        </svg>`
+      });
+
+      previewCol.append(frame, bodyWrap, ornament);
+    }
+
+    function renderSlots() {
+      slotsCol.innerHTML = '';
+      slots.forEach((slotItem, idx) => {
+        const isSelected = idx === selectedIdx;
+        const card = h('div', {
+          class: 'load-slot-card' + (isSelected ? ' is-selected' : '') + (slotItem.empty ? ' is-empty' : ''),
+          role: 'button',
+          tabindex: '0',
+          'aria-pressed': String(isSelected),
+          onclick: () => {
+            selectedIdx = idx;
+            renderSlots();
+            renderPreview();
+          },
+          onkeydown: e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectedIdx = idx;
+              renderSlots();
+              renderPreview();
+            }
+          }
+        });
+
+        const thumb = h('div', { class: 'load-slot-thumb' },
+          h('img', {
+            src: slotItem.empty ? defaultThumb : slotItem.thumb,
+            alt: slotItem.label
+          })
+        );
+
+        if (slotItem.isAuto) {
+          thumb.append(
+            h('span', { class: 'load-slot-pill' },
+              h('span', { html: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>' }),
+              h('span', null, 'Autosave')
+            )
+          );
+        } else if (slotItem.empty) {
+          thumb.append(
+            h('span', {
+              class: 'load-slot-empty-icon',
+              html: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'
+            })
+          );
+        }
+
+        const info = h('div', { class: 'load-slot-info' });
+        if (slotItem.empty) {
+          info.append(
+            h('h3', { class: 'load-slot-title' }, slotItem.label),
+            h('p', { class: 'load-slot-meta' }, 'Kosong')
+          );
+        } else {
+          const metaLine = [slotItem.dateText, slotItem.durationText].filter(Boolean).join(' • ');
+          info.append(
+            h('h3', { class: 'load-slot-title' }, slotItem.fullTitle),
+            h('p', { class: 'load-slot-meta' }, metaLine),
+            h('p', { class: 'load-slot-snippet' }, slotItem.snippet)
+          );
+        }
+
+        card.append(thumb, info);
+
+        if (!slotItem.empty) {
+          const loadBtn = h('button', {
+            class: 'load-slot-btn',
+            type: 'button',
+            onclick: e => {
+              e.stopPropagation();
+              loadSlotNow(slotItem);
+            }
+          },
+            h('span', { html: '<svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>' }),
+            h('span', null, 'Muat')
+          );
+          card.append(loadBtn);
+        }
+
+        slotsCol.append(card);
+      });
+    }
+
+    renderSlots();
+    renderPreview();
+
+    const layout = h('div', { class: 'load-layout' }, slotsCol, previewCol);
+    const modal = VNUI.openModal({ title: 'Muat Game', body: layout, wide: true });
+    decorateModal(modal, 'lobby-load-backdrop');
+  };
 
   $('continueButton').onclick = () => {
     const c = VNSave.getContinue();
@@ -32,15 +334,54 @@
 
   document.querySelector('[data-panel="loads"]').onclick = openLoad;
   document.querySelector('[data-panel="settings"]').onclick = showSettings;
+
   document.querySelector('[data-panel="credits"]').onclick = () => {
+    const pillar = (iconSvg, title, desc) => h('div', { class: 'credits-pillar' },
+      h('span', { class: 'credits-pillar-icon', html: iconSvg }),
+      h('strong', null, title),
+      h('span', null, desc)
+    );
+
     const content = h('div', { class: 'credits-content' },
+      h('section', { class: 'credits-hero' },
+        h('h3', { class: 'credits-script-title' }, 'Cerita Remaja'),
+        h('p', { class: 'credits-tagline' }, 'Kisah Masa Sekolah, Persahabatan, dan Pilihan Hati')
+      ),
       h('section', { class: 'credits-story' },
-        h('span', { class: 'credits-kicker' }, 'Tentang game'),
-        h('p', { class: 'credits-lead' }, 'Cerita Remaja mengikuti Sandhi, murid pindahan di SMK Harapan Bangsa. Ia menjalani kehidupan sekolah, membangun pertemanan, dan menghadapi pilihan yang membentuk kisahnya.')),
-      h('section', { class: 'credits-developer' },
-        h('span', { class: 'credits-kicker' }, 'Pengembang'),
-        h('strong', { class: 'credits-name' }, 'Raditya Meyka Harry Shandiva')));
-    VNUI.openModal({ title: 'Kredit', body: content });
+        h('span', { class: 'credits-kicker' }, 'Sinopsis Dunia Cerita'),
+        h('p', { class: 'credits-lead' },
+          'Cerita Remaja mengikuti perjalanan Sandhi, seorang murid pindahan di SMK Harapan Bangsa. ' +
+          'Di tengah suasana senja sekolah yang hangat, setiap percakapan, pertemuan baru, dan keputusan kecil perlahan merangkai arah persahabatan serta masa depannya.'
+        )
+      ),
+      h('section', { class: 'credits-pillars' },
+        pillar(
+          '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+          'Pilihan Bermakna',
+          'Setiap respons membentuk kedekatan karakter dan alur cerita yang kamu jalani.'
+        ),
+        pillar(
+          '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+          'Dinamika Sekolah',
+          'Rasakan keseharian kelas, obrolan sepulang sekolah, dan ikatan antar sahabat.'
+        ),
+        pillar(
+          '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+          'Nuansa Senja',
+          'Visual hangat dan musik latar lembut menemani tiap momen berkesan.'
+        )
+      ),
+      h('section', { class: 'credits-thanks' },
+        h('span', { class: 'credits-kicker' }, 'Untuk Kamu yang Bermain'),
+        h('p', { class: 'credits-lead' },
+          'Terima kasih telah meluangkan waktu untuk menyelami kisah di SMK Harapan Bangsa. ' +
+          'Semoga setiap babak menghadirkan kenangan hangat layaknya masa remaja yang tak terlupakan.'
+        )
+      )
+    );
+
+    const modal = VNUI.openModal({ title: 'Kredit', body: content });
+    decorateModal(modal, 'lobby-credits-backdrop');
   };
 
   let googleClientId = '', googleInitialized = false, pendingGoogleTarget = null;
@@ -99,21 +440,69 @@
   function showAccount() {
     const user = VNAuth.getUser();
     if (user) {
-      const content = h('div', { class: 'account-content' },
-        h('p', { class: 'credits-lead' }, user.name || 'Pemain'),
-        h('p', { class: 'account-email' }, user.email),
-        btn('Sinkronkan progress', async () => { await VNSave.pull(); VNUI.toast('Sinkronisasi selesai.'); })
+      const displayName = user.name || 'Pemain';
+      const initial = displayName.trim().charAt(0).toUpperCase() || 'P';
+      const avatar = h('div', { class: 'account-avatar' },
+        user.avatar_url
+          ? h('img', { src: user.avatar_url, alt: displayName })
+          : initial
       );
-      content.append(btn('Keluar akun', async () => {
-        const ok = await VNUI.confirmDialog({
-          title: 'Keluar akun?',
-          message: 'Data akun tetap tersimpan dan dapat dimuat kembali saat masuk.',
-          okText: 'Keluar',
-          danger: true
-        });
-        if (ok) { await VNAuth.logout(); location.reload(); }
-      }, 'btn btn-danger'));
-      VNUI.openModal({ title: 'Akun', body: content });
+
+      const syncBtn = h('button', {
+        class: 'btn btn-primary',
+        type: 'button',
+        onclick: async () => {
+          syncBtn.disabled = true;
+          try {
+            await VNSave.pull();
+            VNUI.toast('Sinkronisasi progress selesai.');
+          } finally {
+            syncBtn.disabled = false;
+          }
+        }
+      },
+        h('span', {
+          html: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"/><path d="M21 21v-5h-5"/></svg>'
+        }),
+        h('span', null, 'Sinkronkan')
+      );
+
+      const logoutBtn = h('button', {
+        class: 'btn btn-danger',
+        type: 'button',
+        onclick: async () => {
+          const ok = await VNUI.confirmDialog({
+            title: 'Keluar akun?',
+            message: 'Data akun tetap tersimpan dan dapat dimuat kembali saat masuk.',
+            okText: 'Keluar',
+            danger: true
+          });
+          if (ok) { await VNAuth.logout(); location.reload(); }
+        }
+      },
+        h('span', {
+          html: '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'
+        }),
+        h('span', null, 'Keluar Akun')
+      );
+
+      const content = h('div', { class: 'account-profile-wrap' },
+        h('div', { class: 'account-card' },
+          avatar,
+          h('div', { class: 'account-info' },
+            h('span', { class: 'account-badge' }, 'Akun Terhubung'),
+            h('h3', { class: 'account-name' }, displayName),
+            h('p', { class: 'account-email' }, user.email || '-')
+          )
+        ),
+        h('p', { class: 'account-note' },
+          'Progress permainan dan slot simpananmu tersinkronisasi otomatis ke akun ini sehingga dapat dilanjutkan kapan saja.'
+        ),
+        h('div', { class: 'account-actions' }, syncBtn, logoutBtn)
+      );
+
+      const modal = VNUI.openModal({ title: 'Profil Akun', body: content });
+      decorateModal(modal, 'lobby-account-backdrop');
       return;
     }
 

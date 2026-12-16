@@ -51,7 +51,9 @@ nav button,
 .password-toggle,
 .btn,
 .setting-toggle,
-.setting-select {
+.setting-select,
+.load-slot-card,
+.load-slot-btn {
   transition:
     transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 0.25s ease,
@@ -300,6 +302,713 @@ footer {
   display: none;
 }
 
+/* ==================== TEMA BERSAMA UNTUK MODAL LOBBY ==================== */
+.lobby-styled-modal {
+  padding: 16px;
+  background: rgba(20, 17, 30, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.lobby-styled-modal .modal {
+  position: relative;
+  border: 1px solid rgba(255, 226, 207, 0.32);
+  border-radius: 26px;
+  background: linear-gradient(150deg, rgba(56, 48, 63, 0.95), rgba(31, 28, 42, 0.97));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 28px 85px rgba(10, 8, 18, 0.68);
+  color: #fff7ed;
+  overflow: hidden;
+}
+
+.lobby-styled-modal .modal-head {
+  padding: 20px 26px 14px;
+  border-bottom: 1px solid rgba(255, 226, 207, 0.14);
+}
+
+.lobby-styled-modal .modal-head h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: "DM Sans", sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.24rem, 1.9vw, 1.48rem);
+  color: #fff7ed;
+  letter-spacing: -0.01em;
+}
+
+.lobby-styled-modal .icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff7ed;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lobby-styled-modal .icon-btn:hover {
+  background: rgba(255, 193, 138, 0.22);
+  border-color: rgba(255, 193, 138, 0.55);
+  transform: scale(1.06);
+}
+
+.lobby-styled-modal .icon-btn:active {
+  transform: scale(0.95);
+}
+
+.lobby-styled-modal .modal-body {
+  padding: 22px 26px 26px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 193, 138, 0.35) transparent;
+}
+
+.lobby-styled-modal .modal-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lobby-styled-modal .modal-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 193, 138, 0.35);
+  border-radius: 999px;
+}
+
+.lobby-styled-modal .modal-foot {
+  padding: 14px 26px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lobby-styled-modal .btn {
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff7ed;
+}
+
+.lobby-styled-modal .btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 209, 179, 0.55);
+}
+
+.lobby-styled-modal .btn-primary {
+  background: linear-gradient(90deg, #ffd0a8, #f6a77c);
+  color: #28202a;
+  border-color: #ffcf9f;
+  box-shadow: 0 8px 20px rgba(246, 167, 124, 0.25);
+}
+
+.lobby-styled-modal .btn-primary:hover {
+  background: linear-gradient(90deg, #ffe0c4, #ffb68e);
+  box-shadow: 0 12px 26px rgba(246, 167, 124, 0.38);
+}
+
+.lobby-styled-modal .btn-danger {
+  background: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.42);
+  color: #fecaca;
+}
+
+.lobby-styled-modal .btn-danger:hover {
+  background: rgba(248, 113, 113, 0.26);
+  border-color: rgba(252, 165, 165, 0.75);
+  color: #ffffff;
+}
+
+/* ==================== MODAL MUAT GAME (2 KOLOM: SLOTS + PREVIEW) ==================== */
+.lobby-load-backdrop .modal {
+  width: min(94vw, 960px);
+  max-height: calc(100dvh - 32px);
+}
+
+.lobby-load-backdrop .modal-head {
+  position: relative;
+}
+
+.lobby-load-backdrop .modal-head h2::before {
+  content: "";
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  background-color: #ffd8b6;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h7l2 2h9v11H3z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h7l2 2h9v11H3z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.lobby-load-backdrop .modal-body {
+  position: relative;
+  padding: 24px 28px 28px;
+}
+
+.load-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(265px, 0.92fr);
+  gap: 30px;
+  align-items: start;
+}
+
+.load-slots-col {
+  display: grid;
+  gap: 14px;
+}
+
+/* Kartu Slot */
+.load-slot-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 16px 11px 11px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 226, 207, 0.22);
+  background: rgba(255, 255, 255, 0.055);
+  cursor: pointer;
+  text-align: left;
+  min-height: 94px;
+}
+
+.load-slot-card:hover {
+  border-color: rgba(255, 209, 179, 0.55);
+  background: rgba(255, 255, 255, 0.09);
+  transform: translateY(-1px);
+}
+
+/* Kartu Slot Aktif / Terpilih (Persik Hangat) */
+.load-slot-card.is-selected {
+  border-color: #ffe3c8;
+  background: linear-gradient(95deg, #ffe2c5 0%, #f9b58a 100%);
+  color: #28202a;
+  box-shadow: 0 12px 30px rgba(246, 167, 124, 0.28);
+}
+
+.load-slot-card.is-selected:hover {
+  background: linear-gradient(95deg, #ffe8d2 0%, #fbbd95 100%);
+}
+
+/* Thumbnail dalam Kartu Slot */
+.load-slot-thumb {
+  position: relative;
+  width: 100%;
+  height: 74px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #2b2638;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+}
+
+.load-slot-card.is-selected .load-slot-thumb {
+  border-color: rgba(40, 32, 42, 0.2);
+}
+
+.load-slot-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.load-slot-card.is-empty .load-slot-thumb img {
+  opacity: 0.22;
+  filter: grayscale(0.45);
+}
+
+.load-slot-empty-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 247, 237, 0.45);
+}
+
+.load-slot-empty-icon svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.load-slot-pill {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(32, 27, 42, 0.84);
+  border: 1px solid rgba(255, 226, 207, 0.28);
+  color: #fff7ed;
+  font-size: 0.68rem;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+}
+
+.load-slot-pill svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+
+/* Teks Info Slot */
+.load-slot-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.load-slot-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff7ed;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.load-slot-card.is-selected .load-slot-title {
+  color: #241c26;
+}
+
+.load-slot-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgba(255, 247, 237, 0.64);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.load-slot-card.is-selected .load-slot-meta {
+  color: rgba(40, 32, 42, 0.78);
+}
+
+.load-slot-snippet {
+  margin: 1px 0 0;
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: rgba(255, 247, 237, 0.84);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.load-slot-card.is-selected .load-slot-snippet {
+  color: rgba(40, 32, 42, 0.9);
+}
+
+/* Tombol Muat dalam Kartu */
+.load-slot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(40, 32, 42, 0.25);
+  background: rgba(255, 247, 237, 0.76);
+  color: #241c26;
+  font-weight: 700;
+  font-size: 0.88rem;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(40, 32, 42, 0.12);
+}
+
+.load-slot-btn:hover {
+  background: #ffffff;
+  transform: scale(1.04);
+}
+
+.load-slot-btn:active {
+  transform: scale(0.97);
+}
+
+.load-slot-btn svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+/* Panel Pratinjau Kanan (Jarak lebih lega di desktop) */
+.load-preview-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 52px;
+}
+
+.load-preview-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 226, 207, 0.34);
+  background: #272334;
+  box-shadow: 0 14px 32px rgba(10, 8, 18, 0.42);
+}
+
+.load-preview-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+.load-preview-frame.is-empty img {
+  opacity: 0.32;
+  filter: grayscale(0.4);
+}
+
+.load-preview-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.load-preview-chapter {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 193, 138, 0.15);
+  border: 1px solid rgba(255, 193, 138, 0.3);
+  color: #ffd8b6;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.load-preview-title {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: #fff7ed;
+  line-height: 1.32;
+}
+
+.load-preview-details {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.load-preview-details li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: rgba(255, 247, 237, 0.85);
+}
+
+.load-preview-details svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  color: #ffd0a8;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.load-preview-cta {
+  width: 100%;
+  margin-top: 12px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+/* Ornamen Pesawat Kertas & Daun Senja di Pojok Kanan Bawah */
+.load-ornament {
+  position: absolute;
+  right: -4px;
+  bottom: -6px;
+  width: 112px;
+  height: 76px;
+  pointer-events: none;
+  opacity: 0.62;
+  color: #ffd0a8;
+}
+
+/* ==================== MODAL AKUN / PROFILE ==================== */
+.lobby-account-backdrop .modal {
+  width: min(92vw, 470px);
+  max-height: calc(100dvh - 32px);
+}
+
+.account-profile-wrap {
+  display: grid;
+  gap: 16px;
+}
+
+.account-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 214, 184, 0.22);
+  background: linear-gradient(135deg, rgba(255, 208, 168, 0.12), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.account-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "DM Sans", sans-serif;
+  font-weight: 800;
+  font-size: 1.45rem;
+  color: #28202a;
+  background: linear-gradient(135deg, #ffd0a8, #f6a77c);
+  border: 2px solid rgba(255, 247, 237, 0.65);
+  box-shadow: 0 8px 20px rgba(246, 167, 124, 0.3);
+  overflow: hidden;
+}
+
+.account-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.account-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.account-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffd8b6;
+  background: rgba(255, 193, 138, 0.14);
+  border: 1px solid rgba(255, 193, 138, 0.28);
+}
+
+.account-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #86efac;
+  box-shadow: 0 0 8px #86efac;
+}
+
+.account-name {
+  margin: 0 0 2px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff7ed;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-email {
+  margin: 0;
+  font-size: 0.86rem;
+  color: rgba(255, 247, 237, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: rgba(255, 247, 237, 0.8);
+}
+
+.account-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.account-actions .btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 43px;
+}
+
+.account-actions svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* ==================== MODAL KREDIT (NUANSA CERITA & DUNIA GAME) ==================== */
+.lobby-credits-backdrop .modal {
+  width: min(93vw, 620px);
+  max-height: calc(100dvh - 32px);
+}
+
+.credits-content {
+  display: grid;
+  gap: 14px;
+}
+
+.credits-hero {
+  position: relative;
+  padding: 18px 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 214, 184, 0.28);
+  background:
+    radial-gradient(circle at top right, rgba(255, 193, 138, 0.2), transparent 60%),
+    linear-gradient(135deg, rgba(255, 208, 168, 0.12), rgba(255, 255, 255, 0.03));
+}
+
+.credits-script-title {
+  margin: 0 0 6px;
+  font-family: "Kaushan Script", "Brush Script MT", cursive;
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3.2vw, 2.35rem);
+  line-height: 1.05;
+  color: #ffd8b6;
+  text-shadow: 0 2px 12px rgba(20, 16, 30, 0.55);
+}
+
+.credits-tagline {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(255, 247, 237, 0.76);
+}
+
+.credits-story,
+.credits-thanks {
+  padding: 16px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+}
+
+.credits-kicker {
+  display: block;
+  margin-bottom: 7px;
+  color: #ffc18a;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.credits-lead {
+  margin: 0;
+  color: #f8e9df;
+  font-size: 0.92rem;
+  line-height: 1.68;
+}
+
+.credits-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.credits-pillar {
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.045);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.credits-pillar-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 193, 138, 0.16);
+  color: #ffd0a8;
+}
+
+.credits-pillar-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.credits-pillar strong {
+  font-size: 0.88rem;
+  color: #fff7ed;
+}
+
+.credits-pillar span {
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: rgba(255, 247, 237, 0.72);
+}
+
+.credits-thanks {
+  border-color: rgba(255, 193, 138, 0.24);
+  background: linear-gradient(135deg, rgba(255, 208, 168, 0.09), rgba(255, 255, 255, 0.02));
+}
+
 /* ==================== MODAL AUTH (UKURAN TETAP & IDENTIK LOGIN/REGIST) ==================== */
 .auth-modal-backdrop {
   position: fixed;
@@ -370,7 +1079,6 @@ footer {
   transform: scale(0.95);
 }
 
-/* Grid 2 kolom tetap: sisi kiri (poster) tidak pernah berubah dimensi */
 .auth-layout {
   display: grid;
   width: 100%;
@@ -668,7 +1376,6 @@ footer {
   transform: translateY(0) scale(0.985);
 }
 
-/* Opacity 0.015 lolos filter anti-clickjacking Google namun tetap tak kasat mata */
 .google-iframe-overlay {
   position: absolute;
   inset: 0;
@@ -676,7 +1383,7 @@ footer {
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.02;
+  opacity: 0.015;
   pointer-events: auto;
   cursor: pointer;
 }
@@ -738,39 +1445,7 @@ footer {
   font-size: 0.81rem;
 }
 
-/* ==================== KREDIT & SETTINGS ==================== */
-.credits-content {
-  display: grid;
-  gap: 14px;
-}
-
-.credits-story, .credits-developer {
-  padding: 16px 18px;
-  border: 1px solid #ffffff20;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #ffffff0d, #ffffff05);
-}
-
-.credits-kicker {
-  display: block;
-  margin-bottom: 7px;
-  color: #ffc18a;
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.credits-lead {
-  margin: 0;
-  color: #f8e9df;
-  line-height: 1.7;
-}
-
-.credits-name {
-  font-size: 1.05rem;
-}
-
+/* ==================== SETTINGS MODAL ==================== */
 .lobby-settings-backdrop {
   background: rgba(24, 19, 32, 0.76);
   backdrop-filter: blur(9px);
@@ -911,6 +1586,58 @@ footer {
   border-color: rgba(255, 209, 179, 0.5);
 }
 
+/* ==================== RESPONSIVE TABLET (<= 880px) ==================== */
+@media (max-width: 880px) {
+  .lobby-load-backdrop .modal {
+    width: min(94vw, 680px);
+  }
+
+  .load-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .load-preview-col {
+    order: -1;
+    display: grid;
+    grid-template-columns: 185px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 226, 207, 0.22);
+    background: rgba(255, 255, 255, 0.045);
+  }
+
+  .load-preview-body {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .load-preview-title {
+    font-size: 1.02rem;
+  }
+
+  .load-preview-details {
+    gap: 6px;
+  }
+
+  .load-preview-details li {
+    font-size: 0.81rem;
+  }
+
+  .load-preview-cta {
+    margin-top: 6px;
+    min-height: 38px;
+  }
+
+  .load-ornament {
+    display: none;
+  }
+}
+
 /* ==================== RESPONSIVE MOBILE (<= 700px) ==================== */
 @media (max-width: 700px) {
   .backdrop {
@@ -983,6 +1710,109 @@ footer {
   footer {
     padding: 10px 16px;
     text-align: center;
+  }
+
+  /* Modal Bersama Mobile */
+  .lobby-styled-modal {
+    padding: 12px;
+  }
+
+  .lobby-styled-modal .modal {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    border-radius: 20px;
+  }
+
+  .lobby-styled-modal .modal-head {
+    padding: 15px 16px 11px;
+  }
+
+  .lobby-styled-modal .modal-body {
+    padding: 14px 16px 18px;
+  }
+
+  /* Load Game Modal Mobile */
+  .load-preview-col {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .load-preview-frame {
+    aspect-ratio: 16 / 8.5;
+  }
+
+  .load-slots-col {
+    gap: 9px;
+  }
+
+  .load-slot-card {
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 8px 10px 8px 8px;
+    min-height: 74px;
+    border-radius: 15px;
+  }
+
+  .load-slot-thumb {
+    height: 58px;
+    border-radius: 10px;
+  }
+
+  .load-slot-pill {
+    top: 4px;
+    left: 4px;
+    padding: 1px 6px;
+    font-size: 0.6rem;
+  }
+
+  .load-slot-title {
+    font-size: 0.9rem;
+  }
+
+  .load-slot-meta {
+    font-size: 0.72rem;
+  }
+
+  .load-slot-snippet {
+    font-size: 0.75rem;
+  }
+
+  .load-slot-btn {
+    padding: 7px 12px;
+    font-size: 0.8rem;
+    gap: 5px;
+  }
+
+  /* Profile Modal Mobile */
+  .account-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .account-avatar {
+    width: 50px;
+    height: 50px;
+    font-size: 1.25rem;
+  }
+
+  .account-actions {
+    grid-template-columns: 1fr;
+  }
+
+  /* Credits Modal Mobile */
+  .credits-hero {
+    padding: 15px 16px;
+  }
+
+  .credits-pillars {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .credits-story,
+  .credits-thanks {
+    padding: 14px 15px;
   }
 
   /* Bentuk Modal Melayang Ukuran Tetap & Sama untuk Login/Regist Mobile */
