@@ -1,7 +1,5 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const params = new URLSearchParams(location.search);
-  const chapterId = params.get('chapter');
   const art = 'src/images/menu/login-brand.webp';
   const icons = {
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 13 8-13 8z" fill="currentColor" stroke="none"/></svg>',
@@ -9,14 +7,14 @@
     check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>'
   };
   const available = item => !['draft', 'soon', 'locked'].includes(item.status);
-  const episodeGroup = ep => String(ep.id).replace(/^([0-9]+)[a-z]+$/i, '$1');
-  const complete = ep => typeof VNSave !== 'undefined' && VNSave.isComplete(ep.key);
+  const episodeGroup = ep => String(ep.id).replace(/^([0-9]+)[a-z]+$/i, '$1_branch');
+  const complete = (ep, ch) => typeof VNSave !== 'undefined' && VNSave.isComplete(VNStory.episodeKey(ch.id, ep.id));
 
   function progress(ch) {
     const groups = new Map();
     ch.episodes.filter(available).forEach(ep => {
-      const key = episodeGroup(ep);
-      groups.set(key, Boolean(groups.get(key) || complete(ep)));
+    const key = ep.progressGroup || episodeGroup(ep);
+      groups.set(key, Boolean(groups.get(key) || complete(ep, ch)));
     });
     return { total: groups.size, done: [...groups.values()].filter(Boolean).length };
   }
@@ -52,10 +50,11 @@
       $('previewStatus').textContent = episodeMode ? 'Episode' : 'Chapter terpilih';
       $('previewTitle').textContent = titleFor(item);
       $('previewDescription').textContent = detailFor(item);
+      const first = !episodeMode && item.episodes.find(available);
       $('previewAction').textContent = episodeMode ? '▶  Mulai Episode' : '▶  Mulai Chapter';
       $('previewAction').href = episodeMode
         ? 'play.html?' + new URLSearchParams({ chapter: chapter.id, episode: item.id })
-        : 'chapters.html?' + new URLSearchParams({ chapter: item.id });
+        : 'play.html?' + new URLSearchParams({ chapter: item.id, episode: first?.id || '1' });
       $('previewAction').hidden = false;
     }
     items.forEach((item, index) => {
@@ -73,11 +72,11 @@
       title.textContent = item.title;
       const subtitle = document.createElement('small');
       subtitle.textContent = button.disabled ? '??? · Belum tersedia'
-        : episodeMode ? item.note || (complete(item) ? 'Selesai' : 'Siap dimainkan')
+        : episodeMode ? item.note || (complete(item, chapter) ? 'Selesai' : 'Siap dimainkan')
         : item.subtitle || 'Pilih chapter';
       label.append(title, subtitle);
       button.append(thumb, label);
-      button.insertAdjacentHTML('beforeend', button.disabled ? icons.lock : episodeMode && complete(item) ? icons.check : icons.play);
+      button.insertAdjacentHTML('beforeend', button.disabled ? icons.lock : episodeMode && complete(item, chapter) ? icons.check : icons.play);
       button.addEventListener('click', () => {
         select(index);
         if (matchMedia('(max-width: 740px)').matches) {
@@ -103,20 +102,14 @@
     const manifest = await response.json();
     const chapters = manifest.chapters;
     updateProgress(chapters);
-    if (chapterId) {
-      const ch = chapters.find(item => String(item.id) === chapterId && available(item));
-      if (!ch) {
-        location.replace('chapters.html');
-        return;
-      }
-      $('catalogTitle').textContent = ch.title + ' · Pilih Episode';
-      document.title = 'Pilih Episode — Cerita Remaja';
-      $('chapterBack').href = 'chapters.html';
-      $('chapterBack').querySelector('span').textContent = 'Pilih Chapter';
-      render(ch.episodes, true, ch);
-    } else {
-      render(chapters, false, null);
-    }
+    let previousComplete = true;
+    const entries = chapters.map(ch => {
+      const unlocked = previousComplete && available(ch) && ch.episodes.some(available);
+      const p = progress(ch);
+      previousComplete = unlocked && p.total > 0 && p.done === p.total;
+      return { ...ch, status: unlocked ? ch.status : 'locked' };
+    });
+    render(entries, false, null);
     $('catalogMessage').textContent = '';
   }
   init().catch(error => {

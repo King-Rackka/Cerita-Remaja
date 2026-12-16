@@ -105,6 +105,7 @@ const VN = (() => {
         index = Math.max(0, Math.min(Number(s.index) || 0, list.length - 1));
         backlog = Array.isArray(s.backlog) ? s.backlog.slice() : [];
         if (s.flags) VNSave.replaceFlags(s.flags);
+        VNSave.replaceStory(s.story || {});
         if (s.bg) { currentBg = null; setBackground(s.bg, true); }
         if (s.bgm !== undefined && s.bgm !== null) currentBgm = s.bgm;
     }
@@ -182,6 +183,7 @@ const VN = (() => {
 
     function showStep(step) {
         if (!step) return finishEpisode(data.next || null);
+        if (!VNStory.matches(step.condition, VNSave.getStory(), VNSave.getFlags())) return advance();
         clearTimeout(autoTimer); clearTimeout(choiceTimer);
         currentStep = step;
         const fast = skipActive() && canSkipHere();
@@ -278,11 +280,11 @@ const VN = (() => {
         el.vnChoices.classList.remove('show'); el.vnChoices.style.display = 'none';
         backlog.push({ choice: true, text: choice.label });
 
-        if (choice.flag) Object.entries(choice.flag).forEach(([k, v]) => VNSave.setFlag(k, v));
+        VNSave.applyChoice(choice);
         let dest = choice.next;
         if (choice.condNext && choice.condNext.length) {
             const flags = VNSave.getFlags();
-            const hit = choice.condNext.find(c => Object.entries(c.when).every(([k, v]) => flags[k] === v));
+            const hit = choice.condNext.find(c => VNStory.matches(c, VNSave.getStory(), flags));
             if (hit) dest = hit.next;
         }
         if (dest && dest.startsWith('__scene:')) enterScene(dest.slice(8));
@@ -324,12 +326,15 @@ const VN = (() => {
         leaving = true;
         clearInterval(typingTimer); clearTimeout(autoTimer); clearTimeout(choiceTimer); clearInterval(skipTimer);
         VNSave.markComplete(episodeKey);
-        if (nextKey) { VNSave.setLastEpisode(nextKey); VNSave.clearAutosave(); }
+        const destination = VNStory.target(chapter, nextKey);
+        if (destination) { VNSave.setLastEpisode(destination.key); VNSave.clearAutosave(); }
         VNSave.flush();
         VNAudio.remember();
         el.vnFade.classList.add('active');
         setTimeout(() => {
-            window.location.href = nextKey ? `play.html?chapter=${chapter}&episode=${epId(nextKey)}` : 'index.html';
+            window.location.href = destination
+                ? 'play.html?' + new URLSearchParams({ chapter: destination.chapter, episode: destination.episode })
+                : 'index.html';
         }, 700);
     }
 
@@ -339,7 +344,7 @@ const VN = (() => {
         const bl = lastLoggedKey === logKey() ? backlog.slice(0, -1) : backlog.slice();
         return {
             chapter, episode, episodeTitle: epLabel(episode), scene: sceneKey, index,
-            flags: VNSave.getFlags(), backlog: bl, bg: currentBg, bgm: currentBgm,
+            flags: VNSave.getFlags(), story: VNSave.getStory(), backlog: bl, bg: currentBg, bgm: currentBgm,
             preview: currentStep.text || '', speaker: currentStep.speaker || ''
         };
     }
@@ -459,7 +464,7 @@ const VN = (() => {
     async function init(ch, ep, opts = {}) {
         cacheEls();
         if (!SAFE_ID.test(ch) || !SAFE_ID.test(ep)) return fail('Alamat episode tidak valid.');
-        chapter = ch; episode = ep; episodeKey = 'epsd_' + ep;
+        chapter = ch; episode = ep; episodeKey = VNStory.episodeKey(ch, ep);
         buildHud(); bindInput();
         VNAuth.ready();      // cek sesi di background supaya sinkron progress jalan
 

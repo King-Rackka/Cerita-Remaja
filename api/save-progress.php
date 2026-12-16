@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/config.php';
+require_once __DIR__ . '/story-state.php';
 
 $userId = currentUserId();
 if (!$userId) jsonResponse(['ok' => false, 'error' => 'Belum login'], 401);
@@ -54,6 +55,7 @@ foreach (['auto', 's1', 's2', 's3'] as $slot) {
         'scene' => isset($s['scene']) ? cleanString((string)$s['scene'], 60) : null,
         'index' => max(0, (int)($s['index'] ?? 0)),
         'flags' => (object)array_filter((array)($s['flags'] ?? []), fn($v, $k) => is_string($k) && (is_scalar($v) || $v === null), ARRAY_FILTER_USE_BOTH),
+        'story' => cleanStoryState($s['story'] ?? []),
         'backlog' => $backlog,
         'bg' => cleanString($s['bg'] ?? '', 200),
         'bgm' => cleanString($s['bgm'] ?? '', 40),
@@ -65,7 +67,7 @@ foreach (['auto', 's1', 's2', 's3'] as $slot) {
 
 $last = cleanString($in['lastEpisode'] ?? null, 40);
 $clean = [
-    'v' => 2, 'completed' => $completed, 'flags' => (object)$flags, 'read' => (object)$read, 'saves' => (object)$saves,
+    'v' => 2, 'completed' => $completed, 'flags' => (object)$flags, 'story' => cleanStoryState($in['story'] ?? []), 'read' => (object)$read, 'saves' => (object)$saves,
     'lastEpisode' => $last, 'updatedAt' => cleanString($in['updatedAt'] ?? null, 40),
 ];
 $json = json_encode($clean, JSON_UNESCAPED_UNICODE);

@@ -22,7 +22,7 @@ const VNSave = (() => {
 
     /* ───────── storage ───────── */
     function emptyState() {
-        return { v: 2, completed: [], flags: {}, read: {}, saves: {}, lastEpisode: null, updatedAt: null, owner: null };
+        return { v: 2, completed: [], flags: {}, story: { decisions: [] }, read: {}, saves: {}, lastEpisode: null, updatedAt: null, owner: null };
     }
 
     function load() {
@@ -74,6 +74,14 @@ const VNSave = (() => {
     function getFlags() { return Object.assign({}, state.flags); }
     function replaceFlags(obj) { state.flags = Object.assign({}, obj || {}); touch(); }
 
+    function getStory() { return VNStory.normalize(state.story); }
+    function replaceStory(story) { state.story = VNStory.normalize(story); touch(); }
+    function applyChoice(choice) {
+        state.story = VNStory.choose(state.story, choice);
+        if (choice.flag) Object.entries(choice.flag).forEach(([key, value]) => { state.flags[key] = value; });
+        touch();
+    }
+
     /* ───────── teks sudah dibaca (untuk skip) ───────── */
     function setFor(epKey) {
         if (!readSets.has(epKey)) readSets.set(epKey, new Set(state.read[epKey] || []));
@@ -113,7 +121,10 @@ const VNSave = (() => {
     // titik "Lanjutkan": autosave terbaru; kalau tak ada, awal episode terakhir
     function getContinue() {
         if (state.saves.auto) return { type: 'save', slot: 'auto', data: state.saves.auto };
-        if (state.lastEpisode) return { type: 'episode', episode: state.lastEpisode.replace('epsd_', '') };
+        if (state.lastEpisode) {
+            const position = VNStory.parseEpisodeKey(state.lastEpisode);
+            if (position) return { type: 'episode', ...position };
+        }
         return null;
     }
 
@@ -138,6 +149,7 @@ const VNSave = (() => {
         const out = emptyState();
         out.completed = Array.from(new Set([...(a.completed || []), ...(b.completed || [])]));
         out.flags = Object.assign({}, older.flags || {}, newer.flags || {});
+        out.story = VNStory.normalize(newer.story || older.story);
         const eps = new Set([...Object.keys(a.read || {}), ...Object.keys(b.read || {})]);
         eps.forEach(ep => { out.read[ep] = Array.from(new Set([...(a.read?.[ep] || []), ...(b.read?.[ep] || [])])); });
         ['auto', ...MANUAL_SLOTS].forEach(id => {
@@ -219,7 +231,7 @@ const VNSave = (() => {
 
     return {
         read, markComplete, isComplete, setLastEpisode, getLastEpisode,
-        setFlag, getFlag, getFlags, replaceFlags,
+        setFlag, getFlag, getFlags, replaceFlags, getStory, replaceStory, applyChoice,
         markRead, isRead,
         autosave, clearAutosave, saveSlot, getSlot, deleteSlot, listSlots, getContinue,
         pull, push, queueSync, onSync, getSyncStatus, flush, clearLocal, reset,

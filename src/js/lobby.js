@@ -326,7 +326,7 @@
   $('continueButton').onclick = () => {
     const c = VNSave.getContinue();
     if (!c) { location.href = 'chapters.html'; return; }
-    const d = c.type === 'save' ? c.data : { chapter: '1', episode: c.episode };
+    const d = c.type === 'save' ? c.data : c;
     const params = new URLSearchParams({ chapter: d.chapter, episode: d.episode });
     if (c.type === 'save') params.set('load', 'auto');
     location.href = 'play.html?' + params;

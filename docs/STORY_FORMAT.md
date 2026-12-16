@@ -1,5 +1,7 @@
 # Format Cerita (JSON)
 
+Untuk keputusan ber-ID, poin hubungan, kondisi dialog, dan perpindahan chapter, lihat [Panduan sistem pilihan dan hubungan](STORY_SYSTEM.md).
+
 Setiap episode = satu file `data/chapter<N>/epsd<ID>.json`, dan **harus didaftarkan** di `data/chapters.json`.
 Setelah mengedit, jalankan `npm run validate`.
 
