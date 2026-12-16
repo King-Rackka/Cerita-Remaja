@@ -73,7 +73,7 @@ svg { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-wi
   aspect-ratio: 1.55;
   flex: none;
   border-radius: 14px;
-  background: #55505b center / cover;
+  background: #55505b center bottom / cover;
 }
 .chapter-item.is-selected { background: #f8e3d1; color: #28202a; border-color: #ffcca3; box-shadow: 0 0 0 2px rgba(255, 193, 143, .65), 0 8px 24px #21192345; }
 .chapter-item:disabled { cursor: not-allowed; color: #dbd0d2; background: rgba(48, 42, 53, .76); }
