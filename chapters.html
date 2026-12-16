@@ -1,15 +1,52 @@
 <!DOCTYPE html>
-<html lang="id"><head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pilih Cerita — Cerita Remaja</title>
-  <link rel="stylesheet" href="src/css/lobby.css">
-</head><body class="catalog">
-  <main>
-    <a class="back-link" href="index.html">← Menu Utama</a>
-    <p>Cerita Remaja</p>
-    <h1 id="catalogTitle">Pilih Chapter</h1>
-    <div id="catalogGrid" class="card-grid"></div>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#292535">
+  <title>Pilih Chapter — Cerita Remaja</title>
+  <link rel="stylesheet" href="src/css/chapters.css">
+</head>
+<body class="chapter-page">
+  <main class="chapter-shell">
+    <header class="chapter-header">
+      <a class="chapter-nav" id="chapterBack" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Kembali</span>
+      </a>
+      <a class="chapter-nav chapter-home" href="index.html" aria-label="Menu utama" title="Menu utama">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg>
+      </a>
+    </header>
+    <div class="chapter-heading">
+      <p class="chapter-eyebrow">Cerita Remaja · Visual Novel</p>
+      <h1 id="catalogTitle">Pilih Chapter</h1>
+    </div>
+    <section class="chapter-layout" aria-label="Pilihan cerita">
+      <div class="chapter-list" id="catalogList" aria-label="Daftar chapter"></div>
+      <article class="chapter-preview" id="chapterPreview" aria-live="polite">
+        <div class="preview-art" id="previewArt"></div>
+        <div class="preview-content">
+          <p class="chapter-eyebrow" id="previewStatus"></p>
+          <h2 id="previewTitle"></h2>
+          <p id="previewDescription"></p>
+          <a class="chapter-start" id="previewAction" href="chapters.html">Mulai Chapter</a>
+        </div>
+      </article>
+    </section>
+    <footer class="chapter-footer">
+      <div class="story-progress">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-3-7-3-10-2v14c4-1 7 0 10 3 3-3 6-4 10-3V4c-3-1-7-1-10 2zm0 0v15"/></svg>
+        <div class="progress-info">
+          <div class="progress-label"><span>Progress Cerita</span><strong id="progressValue">0%</strong></div>
+          <progress id="storyProgress" max="100" value="0" aria-label="Progress cerita">0%</progress>
+        </div>
+      </div>
+    </footer>
+    <p class="catalog-message" id="catalogMessage" role="status">Memuat daftar cerita…</p>
   </main>
+  <script src="src/js/save.js"></script>
   <script src="src/js/lobby-audio.js"></script>
   <script src="src/js/chapters.js"></script>
-</body></html>
+</body>
+</html>
