@@ -80,17 +80,38 @@
     }
     let registering = false;
     const titleLine = h('p', { class: 'auth-subtitle' }, 'Lanjutkan perjalanan ceritamu');
-    const name = h('input', { class: 'auth-input', type: 'text', placeholder: 'Nama pengguna', autocomplete: 'name', maxlength: '60', hidden: true });
-    const email = h('input', { class: 'auth-input', type: 'email', placeholder: 'Email', autocomplete: 'email', required: true });
-    const password = h('input', { class: 'auth-input', type: 'password', placeholder: 'Kata sandi', autocomplete: 'current-password', required: true, minlength: '8' });
-    const confirm = h('input', { class: 'auth-input', type: 'password', placeholder: 'Konfirmasi kata sandi', autocomplete: 'new-password', hidden: true });
+    const name = h('input', { class: 'auth-input', type: 'text', placeholder: 'Nama pengguna', autocomplete: 'name', maxlength: '60', 'aria-label': 'Nama pengguna' });
+    const email = h('input', { class: 'auth-input', type: 'email', placeholder: 'Email', autocomplete: 'email', required: true, 'aria-label': 'Email' });
+    const password = h('input', { class: 'auth-input', type: 'password', placeholder: 'Kata sandi', autocomplete: 'current-password', required: true, minlength: '8', 'aria-label': 'Kata sandi' });
+    const confirm = h('input', { class: 'auth-input', type: 'password', placeholder: 'Konfirmasi kata sandi', autocomplete: 'new-password', 'aria-label': 'Konfirmasi kata sandi' });
+    const field = (input, icon, secret = false) => {
+      const wrapper = h('div', { class: 'auth-field' });
+      wrapper.append(h('span', { class: 'auth-field-icon', html: icon }));
+      wrapper.append(input);
+      if (secret) {
+        const toggle = h('button', { class: 'password-toggle', type: 'button', 'aria-label': 'Tampilkan kata sandi', html: '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>' });
+        toggle.addEventListener('click', () => {
+          const show = input.type === 'password'; input.type = show ? 'text' : 'password';
+          toggle.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+          toggle.innerHTML = show
+            ? '<svg viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.1 0 2.1-.2 3-.5"/></svg>'
+            : '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+        });
+        wrapper.append(toggle);
+      }
+      return wrapper;
+    };
+    const nameField = field(name, '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-7 8-7s8 2 8 7"/></svg>'); nameField.hidden = true;
+    const emailField = field(email, '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>');
+    const passwordField = field(password, '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg>', true);
+    const confirmField = field(confirm, '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg>', true); confirmField.hidden = true;
     const agreement = h('label', { class: 'remember-row account-agreement', hidden: true }, h('input', { type: 'checkbox' }), h('span', null, 'Saya setuju membuat akun dan menyimpan progress permainan.'));
     const status = h('p', { class: 'auth-status', role: 'status', 'aria-live': 'polite' });
     const submit = h('button', { class: 'auth-submit', type: 'submit' }, 'Masuk');
     const switchMode = h('button', { class: 'auth-switch', type: 'button' }, 'Buat akun baru');
     const googleTarget = h('div', { class: 'google-target' });
     const remember = h('label', { class: 'remember-row' }, h('input', { type: 'checkbox', id: 'rememberAccount' }), h('span', null, 'Ingat saya'));
-    const form = h('form', { class: 'auth-form' }, name, email, password, confirm,
+    const form = h('form', { class: 'auth-form' }, nameField, emailField, passwordField, confirmField,
       h('div', { class: 'auth-options' }, remember, h('button', { class: 'auth-switch forgot-link', type: 'button', onclick: () => { status.textContent = 'Pemulihan kata sandi dapat dilakukan melalui layanan akun.'; } }, 'Lupa kata sandi?')),
       agreement, submit, h('div', { class: 'auth-divider' }, h('span', null, 'atau')), googleTarget,
       h('p', { class: 'auth-switch-row' }, h('span', null, 'Belum punya akun? '), switchMode), status);
@@ -101,7 +122,7 @@
     const switchView = () => {
       registering = !registering; authHeading.textContent = registering ? 'Buat Akun Baru' : 'Masuk ke Akun';
       titleLine.textContent = registering ? 'Bergabung dan mulai ceritamu di Cerita Remaja' : 'Lanjutkan perjalanan ceritamu';
-      name.hidden = !registering; name.required = registering; confirm.hidden = !registering; confirm.required = registering;
+      nameField.hidden = !registering; name.required = registering; confirmField.hidden = !registering; confirm.required = registering;
       agreement.hidden = !registering; agreement.querySelector('input').required = registering;
       password.autocomplete = registering ? 'new-password' : 'current-password'; submit.textContent = registering ? 'Daftar' : 'Masuk';
       remember.parentElement.hidden = registering; form.querySelector('.auth-options').hidden = registering;
@@ -135,7 +156,6 @@
     googleClientId = await VNAuth.getGoogleClientId();
     if (googleClientId && window.google?.accounts?.id) window.google.accounts.id.initialize({ client_id: googleClientId, callback: window.handleGoogleCredential });
     if (pendingGoogleTarget) renderGoogle(pendingGoogleTarget);
-    VNLobbyAudio.bind();
     let attempts = 0; const wait = window.setInterval(() => { attempts++; if (pendingGoogleTarget) renderGoogle(pendingGoogleTarget); if (attempts >= 25 || pendingGoogleTarget?.dataset.googleRendered) window.clearInterval(wait); }, 200);
   });
 })();
