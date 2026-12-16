@@ -39,7 +39,8 @@
   let googleClientId = '', pendingGoogleTarget = null;
   function renderGoogle(target) {
     if (!googleClientId || !window.google?.accounts?.id || !target || target.dataset.googleRendered) { if (target) pendingGoogleTarget = target; return; }
-    window.google.accounts.id.renderButton(target, { theme: 'outline', shape: 'pill', size: 'large', text: 'continue_with' });
+    const width = Math.min(360, Math.max(220, target.clientWidth || 360));
+    window.google.accounts.id.renderButton(target, { theme: 'filled_black', shape: 'pill', size: 'large', text: 'continue_with', width });
     target.dataset.googleRendered = 'true'; pendingGoogleTarget = null;
   }
 
@@ -108,7 +109,10 @@
       email.placeholder = 'Email'; email.autocomplete = 'email';
     };
     switchMode.onclick = switchView;
-    const savedEmail = localStorage.getItem('vn_remember_email') || ''; email.value = savedEmail; remember.querySelector('input').checked = Boolean(savedEmail);
+    const savedEmail = localStorage.getItem('vn_remember_email') || '';
+    const validSavedEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(savedEmail);
+    email.value = validSavedEmail ? savedEmail : '';
+    remember.querySelector('input').checked = validSavedEmail;
     form.addEventListener('submit', async event => {
       event.preventDefault(); status.textContent = '';
       if (registering && password.value !== confirm.value) { status.textContent = 'Konfirmasi kata sandi belum cocok.'; return; }
