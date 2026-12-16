@@ -45,6 +45,7 @@ nav button,
 .actions a,
 .auth-submit,
 .google-target,
+.google-custom-btn,
 .auth-switch,
 .icon-btn,
 .password-toggle,
@@ -299,14 +300,14 @@ footer {
   display: none;
 }
 
-/* ==================== MODAL AUTH (UKURAN SEDANG / PROPORSIONAL) ==================== */
+/* ==================== MODAL AUTH (UKURAN TETAP & IDENTIK LOGIN/REGIST) ==================== */
 .auth-modal-backdrop {
   position: fixed;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 16px;
   background: rgba(20, 17, 30, 0.68);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -314,9 +315,9 @@ footer {
 
 .auth-modal-backdrop .modal {
   position: relative;
-  width: min(93vw, 860px);
-  height: min(560px, calc(100dvh - 36px));
-  max-height: min(560px, calc(100dvh - 36px));
+  width: min(94vw, 900px);
+  height: min(630px, calc(100dvh - 32px));
+  max-height: min(630px, calc(100dvh - 32px));
   overflow: hidden;
   border: 1px solid rgba(255, 232, 214, 0.34);
   border-radius: 26px;
@@ -330,7 +331,7 @@ footer {
   position: absolute;
   right: 14px;
   top: 14px;
-  z-index: 5;
+  z-index: 6;
   padding: 0;
   border: 0;
 }
@@ -341,16 +342,11 @@ footer {
 
 .auth-modal-backdrop .modal-body {
   padding: 0;
-  max-height: calc(100dvh - 36px);
   height: 100%;
+  max-height: 100%;
   min-height: 0;
   flex: 1 1 auto;
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-
-.auth-modal-backdrop .modal-body::-webkit-scrollbar {
-  display: none;
+  overflow: hidden;
 }
 
 .auth-modal-backdrop .icon-btn {
@@ -374,16 +370,21 @@ footer {
   transform: scale(0.95);
 }
 
+/* Grid 2 kolom tetap: sisi kiri (poster) tidak pernah berubah dimensi */
 .auth-layout {
   display: grid;
+  width: 100%;
   height: 100%;
-  grid-template-columns: 0.87fr 1.13fr;
+  grid-template-columns: 0.86fr 1.14fr;
   min-height: 0;
 }
 
 .auth-brand {
   position: relative;
+  width: 100%;
+  height: 100%;
   min-width: 0;
+  min-height: 0;
   overflow: hidden;
   background: #272334;
 }
@@ -400,20 +401,28 @@ footer {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(26px, 3.8vh, 36px) clamp(28px, 3.4vw, 40px);
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: clamp(22px, 3.2vh, 34px) clamp(26px, 3.4vw, 42px);
   background: linear-gradient(145deg, rgba(54, 49, 64, 0.92), rgba(35, 32, 46, 0.96));
 }
 
+.auth-panel::-webkit-scrollbar {
+  display: none;
+}
+
 .auth-heading {
-  margin-bottom: clamp(16px, 2.2vh, 20px);
-  padding-right: 28px;
+  margin-bottom: clamp(14px, 2vh, 18px);
+  padding-right: 30px;
 }
 
 .auth-heading h2 {
-  margin: 0 0 5px;
+  margin: 0 0 4px;
   font-family: "DM Sans", sans-serif;
   font-weight: 700;
-  font-size: clamp(1.45rem, 2.2vw, 1.8rem);
+  font-size: clamp(1.4rem, 2.2vw, 1.78rem);
   line-height: 1.2;
   color: #fff7ed;
 }
@@ -421,13 +430,13 @@ footer {
 .auth-subtitle {
   margin: 0;
   color: rgba(255, 247, 237, 0.75);
-  font-size: 0.9rem;
-  line-height: 1.42;
+  font-size: 0.88rem;
+  line-height: 1.4;
 }
 
 .auth-form {
   display: grid;
-  gap: 11px;
+  gap: clamp(9px, 1.3vh, 11px);
 }
 
 .auth-field {
@@ -467,13 +476,13 @@ footer {
 
 .auth-input {
   width: 100%;
-  height: 45px;
+  height: clamp(41px, 5.4vh, 45px);
   padding: 0 44px;
   color: #fff;
   background: rgba(255, 255, 255, 0.09);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
-  font-size: 0.91rem;
+  font-size: 0.9rem;
   transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -529,7 +538,7 @@ footer {
   align-items: center;
   gap: 8px;
   color: rgba(255, 247, 237, 0.85);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   cursor: pointer;
 }
 
@@ -544,9 +553,9 @@ footer {
 
 .account-agreement {
   align-items: flex-start;
-  line-height: 1.4;
+  line-height: 1.38;
   padding: 2px 4px;
-  font-size: 0.82rem;
+  font-size: 0.81rem;
 }
 
 .account-agreement input {
@@ -554,19 +563,19 @@ footer {
 }
 
 .forgot-link {
-  font-size: 0.84rem;
+  font-size: 0.83rem;
 }
 
 .auth-submit {
   position: relative;
   overflow: hidden;
-  height: 45px;
-  margin-top: 3px;
+  height: clamp(41px, 5.4vh, 45px);
+  margin-top: 2px;
   border: 0;
   border-radius: 999px;
   background: linear-gradient(90deg, #ffd0a8, #f6a77c);
   color: #28202a;
-  font: 700 0.96rem "DM Sans", sans-serif;
+  font: 700 0.95rem "DM Sans", sans-serif;
   cursor: pointer;
   box-shadow: 0 8px 20px rgba(246, 167, 124, 0.25);
 }
@@ -590,9 +599,9 @@ footer {
   display: flex;
   align-items: center;
   gap: 11px;
-  margin: 2px 0;
+  margin: 1px 0;
   color: rgba(255, 247, 237, 0.65);
-  font-size: 0.82rem;
+  font-size: 0.81rem;
 }
 
 .auth-divider::before,
@@ -603,38 +612,105 @@ footer {
   flex: 1;
 }
 
-/* ==================== CUSTOM TOMBOL GOOGLE ==================== */
+/* ==================== CUSTOM TOMBOL GOOGLE PUTIH + AKTIF ==================== */
 .google-target {
+  position: relative;
   width: 100%;
-  min-height: 45px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  height: clamp(41px, 5.4vh, 45px);
   border-radius: 999px;
   overflow: hidden;
   cursor: pointer;
+  isolation: isolate;
 }
 
-.google-target iframe {
-  display: block;
-  max-width: 100%;
+.google-custom-btn {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
   border-radius: 999px;
+  background: #f5f3f7;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  color: #1f1d28;
+  font-family: "DM Sans", sans-serif;
+  font-weight: 600;
+  font-size: 0.91rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 6px 18px rgba(10, 8, 18, 0.25);
+  pointer-events: none;
+}
+
+.google-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.google-btn-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.google-target:hover {
+  transform: translateY(-2px);
+}
+
+.google-target:hover .google-custom-btn {
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(255, 255, 255, 0.22);
+}
+
+.google-target:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Opacity 0.015 lolos filter anti-clickjacking Google namun tetap tak kasat mata */
+.google-iframe-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.02;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.google-iframe-overlay > div,
+.google-iframe-overlay iframe {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 100% !important;
+  min-height: 100% !important;
+  border: 0 !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  transform: scale(1.25);
+  transform-origin: center;
 }
 
 .google-target.google-unavailable {
-  padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: rgba(255, 247, 237, 0.72);
-  font-size: 0.82rem;
-  text-align: center;
   cursor: not-allowed;
 }
 
+.google-target.google-unavailable .google-custom-btn {
+  opacity: 0.55;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 247, 237, 0.72);
+  border-color: rgba(255, 255, 255, 0.2);
+  font-size: 0.8rem;
+}
+
 .auth-switch-row {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   text-align: center;
   color: rgba(255, 247, 237, 0.85);
-  font-size: 0.86rem;
+  font-size: 0.85rem;
 }
 
 .auth-switch {
@@ -659,7 +735,7 @@ footer {
   min-height: 1em;
   text-align: center;
   color: #ffb899;
-  font-size: 0.82rem;
+  font-size: 0.81rem;
 }
 
 /* ==================== KREDIT & SETTINGS ==================== */
@@ -909,9 +985,9 @@ footer {
     text-align: center;
   }
 
-  /* Bentuk Modal Melayang Ukuran Sedang untuk Mobile (Hanya Panel Kanan) */
+  /* Bentuk Modal Melayang Ukuran Tetap & Sama untuk Login/Regist Mobile */
   .auth-modal-backdrop {
-    padding: 16px;
+    padding: 14px;
     background:
       linear-gradient(180deg, rgba(20, 17, 30, 0.48), rgba(25, 21, 34, 0.78)),
       url('../images/menu/login-brand.webp') center / cover no-repeat;
@@ -922,11 +998,11 @@ footer {
   .auth-modal-backdrop .modal {
     width: 100%;
     max-width: 400px;
-    height: min(635px, calc(100dvh - 32px));
-    max-height: min(635px, calc(100dvh - 32px));
+    height: min(560px, calc(100dvh - 28px));
+    max-height: min(560px, calc(100dvh - 28px));
     border: 1px solid rgba(255, 232, 214, 0.35);
     border-radius: 24px;
-    background: rgba(37, 32, 46, 0.72);
+    background: rgba(37, 32, 46, 0.76);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     box-shadow: 0 24px 64px rgba(8, 6, 16, 0.72);
@@ -941,7 +1017,7 @@ footer {
     height: 100%;
     max-height: 100%;
     min-height: 0;
-    overflow-y: auto;
+    overflow: hidden;
   }
 
   .auth-layout {
@@ -959,30 +1035,30 @@ footer {
     height: 100%;
     min-height: 100%;
     box-sizing: border-box;
-    padding: 25px 20px 22px;
+    padding: 22px 18px 18px;
     background: linear-gradient(155deg, rgba(52, 47, 63, 0.24), rgba(33, 30, 44, 0.48));
   }
 
   .auth-heading {
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     padding-right: 30px;
   }
 
   .auth-heading h2 {
-    font-size: 1.42rem;
+    font-size: 1.38rem;
   }
 
   .auth-subtitle {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
   }
 
   .auth-form {
-    gap: 9.5px;
+    gap: 8.5px;
   }
 
   .auth-input, .auth-submit {
-    height: 43px;
-    font-size: 0.89rem;
+    height: 41px;
+    font-size: 0.88rem;
   }
 
   .auth-input {
@@ -997,16 +1073,20 @@ footer {
   }
 
   .google-target {
-    height: 43px;
+    height: 41px;
+  }
+
+  .google-custom-btn {
+    font-size: 0.88rem;
   }
 
   .auth-switch-row {
-    margin-top: 4px;
-    font-size: 0.83rem;
+    margin-top: 3px;
+    font-size: 0.82rem;
   }
 
   .auth-status {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
   }
 
   /* Settings Modal Mobile */

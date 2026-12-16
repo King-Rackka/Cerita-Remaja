@@ -43,27 +43,55 @@
     VNUI.openModal({ title: 'Kredit', body: content });
   };
 
-  let googleClientId = '', pendingGoogleTarget = null;
+  let googleClientId = '', googleInitialized = false, pendingGoogleTarget = null;
+
+  function ensureGoogleInit() {
+    if (googleInitialized || !googleClientId || !window.google?.accounts?.id) return googleInitialized;
+    window.google.accounts.id.initialize({
+      client_id: googleClientId,
+      callback: window.handleGoogleCredential
+    });
+    googleInitialized = true;
+    return true;
+  }
+
+  function updateGoogleLabel(target, isRegister) {
+    if (!target) return;
+    const label = target.querySelector('.google-btn-label');
+    if (label) {
+      label.textContent = isRegister ? 'Daftar dengan Google' : 'Masuk dengan Google';
+    }
+  }
 
   function renderGoogle(target) {
     if (!target) return;
-    if (!googleClientId || !window.google?.accounts?.id || target.dataset.googleRendered) {
-      if (!target.dataset.googleRendered) pendingGoogleTarget = target;
+    const iframeSlot = target.querySelector('.google-iframe-overlay');
+    if (!iframeSlot) return;
+
+    if (!googleClientId || !window.google?.accounts?.id) {
+      pendingGoogleTarget = target;
+      return;
+    }
+
+    ensureGoogleInit();
+
+    if (iframeSlot.dataset.googleRendered === 'true' && iframeSlot.querySelector('iframe')) {
+      pendingGoogleTarget = null;
       return;
     }
 
     requestAnimationFrame(() => {
-      if (target.dataset.googleRendered) return;
-      const containerWidth = target.getBoundingClientRect().width || 380;
-      const width = Math.min(400, Math.max(200, Math.floor(containerWidth)));
-      window.google.accounts.id.renderButton(target, {
+      const containerWidth = Math.round(target.getBoundingClientRect().width) || 380;
+      const width = Math.min(400, Math.max(240, containerWidth));
+      iframeSlot.innerHTML = '';
+      window.google.accounts.id.renderButton(iframeSlot, {
         theme: 'outline',
         shape: 'pill',
         size: 'large',
         text: 'continue_with',
         width
       });
-      target.dataset.googleRendered = 'true';
+      iframeSlot.dataset.googleRendered = 'true';
       pendingGoogleTarget = null;
     });
   }
@@ -135,10 +163,27 @@
     const submit = h('button', { class: 'auth-submit', type: 'submit' }, 'Masuk');
     const switchMode = h('button', { class: 'auth-switch', type: 'button' }, 'Buat akun baru');
 
+    const googleIconSvg = `
+      <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+        <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+      </svg>
+    `;
+
     const googleTarget = h('div', {
       class: 'google-target',
-      'aria-label': 'Lanjutkan dengan Google'
-    });
+      role: 'button',
+      tabindex: '0',
+      'aria-label': 'Masuk dengan Google'
+    },
+      h('div', { class: 'google-custom-btn', 'aria-hidden': 'true' },
+        h('span', { class: 'google-btn-icon', html: googleIconSvg }),
+        h('span', { class: 'google-btn-label' }, 'Masuk dengan Google')
+      ),
+      h('div', { class: 'google-iframe-overlay' })
+    );
 
     const remember = h('label', { class: 'remember-row' },
       h('input', { type: 'checkbox', id: 'rememberAccount' }),
@@ -206,6 +251,7 @@
       form.querySelector('.auth-switch-row span').textContent = registering ? 'Sudah punya akun? ' : 'Belum punya akun? ';
       switchMode.textContent = registering ? 'Masuk' : 'Buat akun baru';
       status.textContent = '';
+      updateGoogleLabel(googleTarget, registering);
       renderGoogle(googleTarget);
     };
 
@@ -270,22 +316,18 @@
       updateAccount();
     }
     googleClientId = await VNAuth.getGoogleClientId();
-    if (googleClientId && window.google?.accounts?.id) {
-      window.google.accounts.id.initialize({
-        client_id: googleClientId,
-        callback: window.handleGoogleCredential
-      });
-    }
+    ensureGoogleInit();
     if (pendingGoogleTarget) renderGoogle(pendingGoogleTarget);
     let attempts = 0;
     const wait = window.setInterval(() => {
       attempts++;
       if (pendingGoogleTarget) renderGoogle(pendingGoogleTarget);
-      const rendered = pendingGoogleTarget?.dataset.googleRendered;
+      const rendered = pendingGoogleTarget?.querySelector('.google-iframe-overlay')?.dataset.googleRendered;
       if (rendered) window.clearInterval(wait);
       else if (attempts >= 25) {
         if (pendingGoogleTarget) {
-          pendingGoogleTarget.textContent = 'Login Google tidak tersedia. Periksa koneksi atau konfigurasi server.';
+          const label = pendingGoogleTarget.querySelector('.google-btn-label');
+          if (label) label.textContent = 'Login Google tidak tersedia';
           pendingGoogleTarget.classList.add('google-unavailable');
           pendingGoogleTarget = null;
         }
