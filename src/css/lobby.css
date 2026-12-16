@@ -1,0 +1,1126 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Kaushan+Script&display=swap');
+
+:root {
+  color-scheme: dark;
+  --ink: #fff7ed;
+  --accent: #ffc18a;
+  --glass: rgba(32, 32, 46, 0.74);
+  font-family: "DM Sans", system-ui, sans-serif;
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+button, a, input {
+  font: inherit;
+}
+
+button, a {
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 3px solid #ffd4a6;
+  outline-offset: 4px;
+}
+
+/* ==================== TRANSISI & ANIMASI HOVER HALUS ==================== */
+nav button,
+.actions button,
+.actions a,
+.auth-submit,
+.google-target,
+.google-custom-btn,
+.auth-switch,
+.icon-btn,
+.password-toggle,
+.btn,
+.setting-toggle,
+.setting-select {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.22s ease,
+    filter 0.25s ease;
+  will-change: transform;
+}
+
+/* ==================== LOBBY UTAMA (LOCKED VIEWPORT, NO SCROLL) ==================== */
+.lobby {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  isolation: isolate;
+  overflow: hidden;
+  background: #272334;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(19, 21, 30, 0.78), rgba(25, 23, 34, 0.3) 34%, transparent 62%),
+    linear-gradient(0deg, rgba(20, 20, 29, 0.42), transparent 26%),
+    url('../images/menu/lobby-senja.webp') center center / cover no-repeat;
+}
+
+.topbar {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  padding: clamp(14px, 2.6vh, 34px) clamp(18px, 3.8vw, 60px) 0;
+}
+
+nav {
+  display: flex;
+  gap: clamp(8px, 0.9vw, 12px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+nav button, .actions button, .actions a {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--glass);
+  text-decoration: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+nav button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: clamp(7px, 1.1vh, 10px) clamp(13px, 1.4vw, 18px);
+  font-size: clamp(0.8rem, 1.1vw, 0.92rem);
+}
+
+nav button:hover {
+  transform: translateY(-2px);
+  background: rgba(54, 50, 72, 0.88);
+  border-color: rgba(255, 209, 179, 0.65);
+  box-shadow: 0 8px 22px rgba(15, 12, 24, 0.45);
+}
+
+nav button:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* Area Hero: Judul besar & sejajar tengah presisi di atas deretan tombol */
+.hero {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-left: clamp(24px, 5vw, 90px);
+  padding: clamp(8px, 1.5vh, 18px) 0;
+  width: clamp(290px, 35vw, 430px);
+}
+
+.brand {
+  margin: 0 auto clamp(20px, 3.8vh, 42px);
+  position: relative;
+  width: fit-content;
+  text-align: center;
+}
+
+.brand h1 {
+  font-family: "Kaushan Script", "Brush Script MT", cursive;
+  font-weight: 400;
+  font-size: clamp(4.4rem, min(9.8vw, 15.5vh), 9.4rem);
+  line-height: 0.88;
+  letter-spacing: -0.055em;
+  margin: 0;
+  text-align: center;
+  text-shadow: 0 3px 18px #1c1a28aa;
+}
+
+.brand-line {
+  display: block;
+  width: 78%;
+  height: clamp(3.5px, 0.52vh, 5px);
+  margin: clamp(8px, 1.2vh, 12px) 4% 0 auto;
+  background: #fff3e4;
+  border-radius: 100%;
+  transform: rotate(-5deg);
+}
+
+.brand p {
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-weight: 500;
+  margin: clamp(8px, 1.3vh, 14px) 6% 0 0;
+  text-align: right;
+  font-size: clamp(1.1rem, min(1.75vw, 2.9vh), 1.75rem);
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 10px rgba(20, 18, 30, 0.65);
+}
+
+.actions {
+  width: 100%;
+  display: grid;
+  gap: clamp(14px, 2.2vh, 20px);
+}
+
+.actions button, .actions a {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.5vw, 18px);
+  border-radius: 999px;
+  padding: clamp(11px, 1.6vh, 15px) clamp(22px, 2.4vw, 28px);
+  font-weight: 700;
+  font-size: clamp(0.95rem, min(1.35vw, 2.2vh), 1.28rem);
+  min-height: clamp(44px, 6.4vh, 56px);
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(21, 18, 30, 0.25);
+}
+
+/* Efek kilau halus (shimmer) saat kursor diarahkan ke tombol */
+.actions button::after,
+.actions a::after,
+.auth-submit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.actions button:hover::after,
+.actions a:hover::after,
+.auth-submit:hover::after {
+  transform: translateX(120%);
+}
+
+.lobby i[data-icon] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2em;
+  height: 1.2em;
+  font-style: normal;
+  flex: none;
+}
+
+.lobby i[data-icon] svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lobby-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.actions .primary {
+  background: linear-gradient(90deg, #ffd0a8, #f6a77c);
+  color: #28202a;
+  border-color: #ffcf9f;
+}
+
+.actions a:hover, .actions button:hover {
+  transform: translateX(6px);
+  border-color: rgba(255, 209, 179, 0.7);
+  background: rgba(46, 44, 64, 0.88);
+  box-shadow: 0 12px 30px rgba(15, 12, 24, 0.52);
+}
+
+.actions .primary:hover {
+  background: linear-gradient(90deg, #ffe0c4, #ffb68e);
+  box-shadow: 0 12px 32px rgba(246, 167, 124, 0.35);
+}
+
+.actions a:active, .actions button:active {
+  transform: translateX(2px) scale(0.985);
+}
+
+.btn:hover, .setting-toggle:hover {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+
+.btn:active, .setting-toggle:active {
+  transform: translateY(0) scale(0.98);
+}
+
+footer {
+  flex: 0 0 auto;
+  padding: clamp(10px, 1.8vh, 18px) clamp(24px, 5vw, 90px);
+  font-size: clamp(0.75rem, 0.95vw, 0.85rem);
+  line-height: 1.2;
+  opacity: 0.85;
+}
+
+#notice {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  min-height: 0;
+}
+
+#notice:empty {
+  display: none;
+}
+
+/* ==================== MODAL AUTH (UKURAN TETAP & IDENTIK LOGIN/REGIST) ==================== */
+.auth-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 17, 30, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.auth-modal-backdrop .modal {
+  position: relative;
+  width: min(94vw, 900px);
+  height: min(630px, calc(100dvh - 32px));
+  max-height: min(630px, calc(100dvh - 32px));
+  overflow: hidden;
+  border: 1px solid rgba(255, 232, 214, 0.34);
+  border-radius: 26px;
+  background: rgba(38, 34, 48, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 26px 80px rgba(10, 8, 18, 0.65);
+}
+
+.auth-modal-backdrop .modal-head {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  z-index: 6;
+  padding: 0;
+  border: 0;
+}
+
+.auth-modal-backdrop .modal-head h2 {
+  display: none;
+}
+
+.auth-modal-backdrop .modal-body {
+  padding: 0;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.auth-modal-backdrop .icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff7ed;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-modal-backdrop .icon-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: scale(1.06);
+}
+
+.auth-modal-backdrop .icon-btn:active {
+  transform: scale(0.95);
+}
+
+/* Grid 2 kolom tetap: sisi kiri (poster) tidak pernah berubah dimensi */
+.auth-layout {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: 0.86fr 1.14fr;
+  min-height: 0;
+}
+
+.auth-brand {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #272334;
+}
+
+.auth-brand-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: clamp(22px, 3.2vh, 34px) clamp(26px, 3.4vw, 42px);
+  background: linear-gradient(145deg, rgba(54, 49, 64, 0.92), rgba(35, 32, 46, 0.96));
+}
+
+.auth-panel::-webkit-scrollbar {
+  display: none;
+}
+
+.auth-heading {
+  margin-bottom: clamp(14px, 2vh, 18px);
+  padding-right: 30px;
+}
+
+.auth-heading h2 {
+  margin: 0 0 4px;
+  font-family: "DM Sans", sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.4rem, 2.2vw, 1.78rem);
+  line-height: 1.2;
+  color: #fff7ed;
+}
+
+.auth-subtitle {
+  margin: 0;
+  color: rgba(255, 247, 237, 0.75);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.auth-form {
+  display: grid;
+  gap: clamp(9px, 1.3vh, 11px);
+}
+
+.auth-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-field[hidden],
+.remember-row[hidden],
+.google-target[hidden],
+.auth-options[hidden] {
+  display: none;
+}
+
+.auth-field-icon {
+  position: absolute;
+  left: 15px;
+  z-index: 1;
+  display: flex;
+  width: 18px;
+  height: 18px;
+  color: rgba(255, 247, 237, 0.72);
+  pointer-events: none;
+}
+
+.auth-field-icon svg,
+.password-toggle svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.auth-input {
+  width: 100%;
+  height: clamp(41px, 5.4vh, 45px);
+  padding: 0 44px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-input::placeholder {
+  color: rgba(255, 247, 237, 0.6);
+}
+
+.auth-input:hover {
+  border-color: rgba(255, 209, 179, 0.45);
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.auth-input:focus {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: #ffc18a;
+  box-shadow: 0 0 0 3px rgba(255, 193, 138, 0.22);
+  outline: none;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 9px;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 247, 237, 0.75);
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  transform: scale(1.06);
+}
+
+.password-toggle:active {
+  transform: scale(0.94);
+}
+
+.auth-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 4px;
+}
+
+.remember-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 247, 237, 0.85);
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.remember-row input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #ffc18a;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.account-agreement {
+  align-items: flex-start;
+  line-height: 1.38;
+  padding: 2px 4px;
+  font-size: 0.81rem;
+}
+
+.account-agreement input {
+  margin-top: 2px;
+}
+
+.forgot-link {
+  font-size: 0.83rem;
+}
+
+.auth-submit {
+  position: relative;
+  overflow: hidden;
+  height: clamp(41px, 5.4vh, 45px);
+  margin-top: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffd0a8, #f6a77c);
+  color: #28202a;
+  font: 700 0.95rem "DM Sans", sans-serif;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(246, 167, 124, 0.25);
+}
+
+.auth-submit:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(90deg, #ffe0c4, #ffb68e);
+  box-shadow: 0 12px 26px rgba(246, 167, 124, 0.38);
+}
+
+.auth-submit:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.auth-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 1px 0;
+  color: rgba(255, 247, 237, 0.65);
+  font-size: 0.81rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  height: 1px;
+  background: rgba(255, 255, 255, 0.22);
+  flex: 1;
+}
+
+/* ==================== CUSTOM TOMBOL GOOGLE PUTIH + AKTIF ==================== */
+.google-target {
+  position: relative;
+  width: 100%;
+  height: clamp(41px, 5.4vh, 45px);
+  border-radius: 999px;
+  overflow: hidden;
+  cursor: pointer;
+  isolation: isolate;
+}
+
+.google-custom-btn {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: #f5f3f7;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  color: #1f1d28;
+  font-family: "DM Sans", sans-serif;
+  font-weight: 600;
+  font-size: 0.91rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 6px 18px rgba(10, 8, 18, 0.25);
+  pointer-events: none;
+}
+
+.google-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.google-btn-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.google-target:hover {
+  transform: translateY(-2px);
+}
+
+.google-target:hover .google-custom-btn {
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(255, 255, 255, 0.22);
+}
+
+.google-target:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Opacity 0.015 lolos filter anti-clickjacking Google namun tetap tak kasat mata */
+.google-iframe-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.02;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.google-iframe-overlay > div,
+.google-iframe-overlay iframe {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 100% !important;
+  min-height: 100% !important;
+  border: 0 !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  transform: scale(1.25);
+  transform-origin: center;
+}
+
+.google-target.google-unavailable {
+  cursor: not-allowed;
+}
+
+.google-target.google-unavailable .google-custom-btn {
+  opacity: 0.55;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 247, 237, 0.72);
+  border-color: rgba(255, 255, 255, 0.2);
+  font-size: 0.8rem;
+}
+
+.auth-switch-row {
+  margin: 4px 0 0;
+  text-align: center;
+  color: rgba(255, 247, 237, 0.85);
+  font-size: 0.85rem;
+}
+
+.auth-switch {
+  display: inline-block;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: #ffd0a8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-switch:hover {
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.auth-status {
+  margin: 0;
+  min-height: 1em;
+  text-align: center;
+  color: #ffb899;
+  font-size: 0.81rem;
+}
+
+/* ==================== KREDIT & SETTINGS ==================== */
+.credits-content {
+  display: grid;
+  gap: 14px;
+}
+
+.credits-story, .credits-developer {
+  padding: 16px 18px;
+  border: 1px solid #ffffff20;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #ffffff0d, #ffffff05);
+}
+
+.credits-kicker {
+  display: block;
+  margin-bottom: 7px;
+  color: #ffc18a;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.credits-lead {
+  margin: 0;
+  color: #f8e9df;
+  line-height: 1.7;
+}
+
+.credits-name {
+  font-size: 1.05rem;
+}
+
+.lobby-settings-backdrop {
+  background: rgba(24, 19, 32, 0.76);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+
+.lobby-settings-backdrop .modal {
+  width: min(92vw, 560px);
+  max-height: calc(100dvh - 32px);
+  border: 1px solid rgba(255, 226, 207, 0.28);
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(57, 49, 62, 0.98), rgba(34, 31, 45, 0.98));
+  box-shadow: 0 28px 90px rgba(12, 8, 20, 0.55);
+  color: #fff7ed;
+}
+
+.lobby-settings-backdrop .modal-head {
+  padding: 20px 22px 10px;
+}
+
+.lobby-settings-backdrop .modal-head h2 {
+  font-family: "DM Sans", sans-serif;
+  font-size: 1.32rem;
+  color: #fff7ed;
+}
+
+.lobby-settings-backdrop .modal-body {
+  padding: 8px 22px 16px;
+}
+
+.lobby-settings-backdrop .modal-foot {
+  border-color: rgba(255, 255, 255, 0.14);
+  padding: 12px 22px 18px;
+}
+
+.lobby-settings-backdrop .set-group {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+}
+
+.lobby-settings-backdrop .set-group h3 {
+  margin-bottom: 10px;
+  color: #ffc18a;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+}
+
+.lobby-settings-backdrop .set-row {
+  color: #fff7ed;
+}
+
+.lobby-settings-backdrop .set-row label {
+  font-weight: 600;
+}
+
+.lobby-settings-backdrop .set-row .val {
+  color: #f4c9b2;
+}
+
+.lobby-settings-backdrop .settings-select {
+  color: #fff7ed;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  font-family: "DM Sans", sans-serif;
+}
+
+.lobby-settings-backdrop .settings-select:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: #ffc18a;
+}
+
+.lobby-settings-backdrop .settings-select option {
+  color: #fff7ed;
+  background: #302a38;
+}
+
+.lobby-settings-backdrop .seg {
+  border-color: rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+}
+
+.lobby-settings-backdrop .seg button {
+  color: #f8e9df;
+  transition: background 0.22s ease, color 0.22s ease;
+}
+
+.lobby-settings-backdrop .seg button:hover:not(.on) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.lobby-settings-backdrop .seg button.on {
+  background: linear-gradient(90deg, #ffd0a8, #f6a77c);
+  color: #28202a;
+}
+
+.lobby-settings-backdrop .switch span {
+  background: #ffffff2b;
+  transition: background 0.25s ease;
+}
+
+.lobby-settings-backdrop .switch input:checked + span {
+  background: #f5aa7f;
+}
+
+.lobby-settings-backdrop .switch span::after {
+  background: #fffaf6;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lobby-settings-backdrop input[type="range"] {
+  accent-color: #ffc18a;
+}
+
+.lobby-settings-backdrop .btn-primary {
+  background: linear-gradient(90deg, #ffd0a8, #f6a77c);
+  color: #28202a;
+  border-color: #ffcf9f;
+}
+
+.lobby-settings-backdrop .btn-primary:hover {
+  background: linear-gradient(90deg, #ffe0c4, #ffb68e);
+  box-shadow: 0 8px 20px rgba(246, 167, 124, 0.3);
+}
+
+.lobby-settings-backdrop .btn:not(.btn-primary):not(.btn-danger) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.17);
+  color: #fff7ed;
+}
+
+.lobby-settings-backdrop .btn:not(.btn-primary):not(.btn-danger):hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 209, 179, 0.5);
+}
+
+/* ==================== RESPONSIVE MOBILE (<= 700px) ==================== */
+@media (max-width: 700px) {
+  .backdrop {
+    background-position: 62% center;
+    background-image:
+      linear-gradient(90deg, #171624bb, #17162422),
+      linear-gradient(0deg, #171624ef, transparent 70%),
+      url('../images/menu/lobby-senja.webp');
+  }
+
+  .topbar {
+    padding: 12px 14px 0;
+  }
+
+  nav button {
+    padding: 7px 11px;
+    font-size: 0.8rem;
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: min(88vw, 380px);
+    margin: 0 auto;
+    padding: 12px 0;
+  }
+
+  .brand {
+    margin: 0 auto clamp(22px, 4vh, 32px);
+  }
+
+  .brand h1 {
+    font-size: clamp(4.2rem, min(17vw, 12.5vh), 6rem);
+  }
+
+  .brand-line {
+    margin-left: auto;
+    margin-right: 4%;
+  }
+
+  .brand p {
+    text-align: right;
+    margin-right: 6%;
+    font-size: clamp(1.05rem, 4.4vw, 1.35rem);
+  }
+
+  .actions {
+    width: min(100%, 320px);
+    gap: 14px;
+  }
+
+  .actions a, .actions button {
+    justify-content: center;
+    padding: 12px 20px;
+    min-height: 48px;
+    font-size: 1rem;
+  }
+
+  .actions a:hover, .actions button:hover {
+    transform: translateY(-2px);
+  }
+
+  .actions a:active, .actions button:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  footer {
+    padding: 10px 16px;
+    text-align: center;
+  }
+
+  /* Bentuk Modal Melayang Ukuran Tetap & Sama untuk Login/Regist Mobile */
+  .auth-modal-backdrop {
+    padding: 14px;
+    background:
+      linear-gradient(180deg, rgba(20, 17, 30, 0.48), rgba(25, 21, 34, 0.78)),
+      url('../images/menu/login-brand.webp') center / cover no-repeat;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .auth-modal-backdrop .modal {
+    width: 100%;
+    max-width: 400px;
+    height: min(560px, calc(100dvh - 28px));
+    max-height: min(560px, calc(100dvh - 28px));
+    border: 1px solid rgba(255, 232, 214, 0.35);
+    border-radius: 24px;
+    background: rgba(37, 32, 46, 0.76);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 24px 64px rgba(8, 6, 16, 0.72);
+  }
+
+  .auth-modal-backdrop .modal-head {
+    top: 13px;
+    right: 13px;
+  }
+
+  .auth-modal-backdrop .modal-body {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .auth-layout {
+    display: block;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .auth-brand {
+    display: none;
+  }
+
+  .auth-panel {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    box-sizing: border-box;
+    padding: 22px 18px 18px;
+    background: linear-gradient(155deg, rgba(52, 47, 63, 0.24), rgba(33, 30, 44, 0.48));
+  }
+
+  .auth-heading {
+    margin-bottom: 14px;
+    padding-right: 30px;
+  }
+
+  .auth-heading h2 {
+    font-size: 1.38rem;
+  }
+
+  .auth-subtitle {
+    font-size: 0.84rem;
+  }
+
+  .auth-form {
+    gap: 8.5px;
+  }
+
+  .auth-input, .auth-submit {
+    height: 41px;
+    font-size: 0.88rem;
+  }
+
+  .auth-input {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+
+  .auth-field-icon {
+    left: 14px;
+    width: 17px;
+    height: 17px;
+  }
+
+  .google-target {
+    height: 41px;
+  }
+
+  .google-custom-btn {
+    font-size: 0.88rem;
+  }
+
+  .auth-switch-row {
+    margin-top: 3px;
+    font-size: 0.82rem;
+  }
+
+  .auth-status {
+    font-size: 0.78rem;
+  }
+
+  /* Settings Modal Mobile */
+  .lobby-settings-backdrop {
+    padding: 14px;
+  }
+
+  .lobby-settings-backdrop .modal {
+    width: 100%;
+    max-height: calc(100dvh - 28px);
+    border-radius: 20px;
+  }
+
+  .lobby-settings-backdrop .modal-head {
+    padding: 16px 18px 10px;
+  }
+
+  .lobby-settings-backdrop .modal-body {
+    padding: 8px 16px 14px;
+  }
+
+  .lobby-settings-backdrop .modal-foot {
+    padding: 12px 16px 16px;
+  }
+
+  .lobby-settings-backdrop .set-group {
+    padding: 12px;
+    border-radius: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

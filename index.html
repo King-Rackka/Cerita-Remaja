@@ -1,73 +1,47 @@
 <!DOCTYPE html>
-<html lang="id" class="menu-page">
+<html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1226">
-    <title>Cerita Remaja</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
-    <link rel="stylesheet" href="src/css/theme.css?v=0.2.1">
-    <link rel="stylesheet" href="src/css/ui.css?v=0.2.1">
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#252538">
+  <title>Cerita Remaja — Visual Novel</title>
+  <link rel="stylesheet" href="src/css/theme.css">
+  <link rel="stylesheet" href="src/css/ui.css">
+  <link rel="stylesheet" href="src/css/lobby.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Kaushan+Script&display=swap" rel="stylesheet">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
-<body>
-<div class="menu-shell">
-    <main class="menu-card" id="menuCard">
-
-        <!-- ===== Belum masuk: login / daftar / tamu ===== -->
-        <section id="authView" class="hidden">
-            <h1 class="menu-title">Cerita Remaja</h1>
-            <p class="menu-subtitle" id="authSubtitle">Masuk untuk menyimpan progress ceritamu</p>
-
-            <div class="menu-error" id="authError" role="alert"></div>
-
-            <form id="authForm" novalidate>
-                <input type="text" id="nameInput" class="menu-input hidden" placeholder="Nama (khusus daftar)" autocomplete="name" maxlength="60">
-                <input type="email" id="emailInput" class="menu-input" placeholder="Email" autocomplete="email" required>
-                <input type="password" id="passwordInput" class="menu-input" placeholder="Password" autocomplete="current-password" required>
-                <button type="submit" class="btn btn-primary btn-block" id="submitAuthBtn">Masuk</button>
-            </form>
-
-            <div class="menu-divider">atau</div>
-            <div id="googleBtnContainer" style="display:flex; justify-content:center; min-height:44px;"></div>
-
-            <p class="menu-switch">
-                <span id="switchText">Belum punya akun?</span>
-                <button type="button" class="link-btn" id="switchLink">Daftar di sini</button>
-            </p>
-            <p class="menu-switch">
-                <button type="button" class="link-btn" id="skipLoginLink">Lewati, main tanpa akun</button><br>
-                <small>Progress hanya tersimpan di perangkat ini.</small>
-            </p>
-        </section>
-
-        <!-- ===== Sudah masuk / tamu: menu utama ===== -->
-        <section id="homeView" class="hidden">
-            <div id="accountSlot"></div>
-
-            <h1 class="menu-title">Cerita Remaja</h1>
-            <p class="menu-subtitle">Cerita Sandhi, murid pindahan di SMK Harapan Bangsa</p>
-
-            <div id="continueSlot"></div>
-
-            <div class="home-actions">
-                <button type="button" class="btn" id="loadBtn"></button>
-                <button type="button" class="btn" id="settingsBtn"></button>
-            </div>
-
-            <div id="episodeList"></div>
-        </section>
-
-    </main>
-</div>
-
-<script src="src/js/settings.js?v=0.2.1"></script>
-<script src="src/js/audio.js?v=0.2.1"></script>
-<script src="src/js/save.js?v=0.2.1"></script>
-<script src="src/js/auth.js?v=0.2.1"></script>
-<script src="src/js/ui.js?v=0.2.1"></script>
-<script src="src/js/menu.js?v=0.2.1"></script>
+<body class="lobby">
+  <div class="backdrop" aria-hidden="true"></div>
+  <header class="topbar">
+    <nav class="lobby-nav" aria-label="Menu tambahan">
+      <button data-panel="settings"><i data-icon="settings" aria-hidden="true"></i> <span>Pengaturan</span></button>
+      <button data-panel="credits"><i data-icon="credits" aria-hidden="true"></i> <span>Kredit</span></button>
+      <button data-panel="account" id="accountButton"><i data-icon="account" aria-hidden="true"></i> <span>Akun</span></button>
+    </nav>
+  </header>
+  <main class="hero">
+    <div class="brand">
+      <h1>Cerita<br>Remaja</h1>
+      <span class="brand-line" aria-hidden="true"></span>
+      <p>Visual Novel</p>
+    </div>
+    <div class="actions">
+      <a class="primary" href="chapters.html"><i data-icon="play" aria-hidden="true"></i> Mulai Cerita</a>
+      <button id="continueButton"><i data-icon="save" aria-hidden="true"></i> Lanjutkan</button>
+      <button data-panel="loads"><i data-icon="folder" aria-hidden="true"></i> Muat Game</button>
+    </div>
+    <p id="notice" role="status"></p>
+  </main>
+  <footer>v1.0.0</footer>
+  <script src="src/js/settings.js"></script>
+  <script src="src/js/audio.js"></script>
+  <script src="src/js/save.js"></script>
+  <script src="src/js/auth.js"></script>
+  <script src="src/js/ui.js"></script>
+  <script src="src/js/lobby-audio.js"></script>
+  <script src="src/js/lobby.js"></script>
 </body>
 </html>
