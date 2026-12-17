@@ -147,38 +147,38 @@ const VNUI = (() => {
         const pct = v => Math.round(v * 100) + '%';
 
         const lobbyAudioGroup = window.VNLobbyAudio ? h('div', { class: 'set-group lobby-audio-settings' },
-            h('h3', null, 'Suara lobby'),
+            h('h3', null, 'Suara Lobby'),
             (() => {
                 const input = h('input', { type: 'checkbox', 'aria-label': 'Musik lobby', onchange: e => VNLobbyAudio.setEnabled(e.target.checked) });
                 input.checked = VNLobbyAudio.isEnabled();
-                return h('div', { class: 'set-row' }, h('label', null, 'Musik latar lobby'), h('span', { class: 'switch' }, input, h('span')));
+                return h('div', { class: 'set-row' }, h('label', null, 'Musik Latar Lobby'), h('span', { class: 'switch' }, input, h('span')));
             })(),
             (() => {
                 const input = h('input', { type: 'range', min: '0', max: '100', value: String(VNLobbyAudio.getVolume() * 100), 'aria-label': 'Volume musik lobby', oninput: e => VNLobbyAudio.setVolume(Number(e.target.value) / 100) });
-                const row = h('div', { class: 'set-row lobby-volume-row' }, h('label', null, 'Volume musik lobby'), h('span', { class: 'val' }, Math.round(VNLobbyAudio.getVolume() * 100) + '%'), input);
+                const row = h('div', { class: 'set-row lobby-volume-row' }, h('label', null, 'Volume Musik Lobby'), h('span', { class: 'val' }, Math.round(VNLobbyAudio.getVolume() * 100) + '%'), input);
                 input.addEventListener('input', () => { row.querySelector('.val').textContent = input.value + '%'; });
                 return row;
             })(),
             (() => {
-                const input = h('input', { type: 'checkbox', 'aria-label': 'Efek suara tombol', onchange: e => VNLobbyAudio.setEffectsEnabled(e.target.checked) });
+                const input = h('input', { type: 'checkbox', 'aria-label': 'Efek Suara Tombol', onchange: e => VNLobbyAudio.setEffectsEnabled(e.target.checked) });
                 input.checked = VNLobbyAudio.areEffectsEnabled();
-                return h('div', { class: 'set-row' }, h('label', null, 'Efek suara tombol'), h('span', { class: 'switch' }, input, h('span')));
+                return h('div', { class: 'set-row' }, h('label', null, 'Efek Suara Tombol'), h('span', { class: 'switch' }, input, h('span')));
             })()) : null;
 
         const body = h('div', null,
             h('div', { class: 'set-group' }, h('h3', null, 'Teks'),
-                dropdown('Kecepatan teks', 'textSpeed', S.SPEED_LABELS.map((label, i) => [label, i])),
-                dropdown('Kecepatan auto-play', 'autoSpeed', ['Sangat lambat', 'Lambat', 'Normal', 'Cepat', 'Sangat cepat'].map((label, i) => [label, i])),
-                segment('Ukuran teks', 'textSize', [['Kecil', 0.9], ['Normal', 1], ['Besar', 1.15]]),
-                toggle('Skip juga teks yang belum dibaca', 'skipUnread'),
-                toggle('Bunyi "tik" saat teks diketik', 'typeBlip')),
+                dropdown('Kecepatan Teks', 'textSpeed', S.SPEED_LABELS.map((label, i) => [label, i])),
+                dropdown('Kecepatan Putar Otomatis', 'autoSpeed', ['Sangat Lambat', 'Lambat', 'Normal', 'Cepat', 'Sangat Cepat'].map((label, i) => [label, i])),
+                segment('Ukuran Teks', 'textSize', [['Kecil', 0.9], ['Normal', 1], ['Besar', 1.15]]),
+                toggle('Lewati Teks yang Belum Dibaca', 'skipUnread'),
+                toggle('Bunyikan Efek Ketik saat Teks Muncul', 'typeBlip')),
             h('div', { class: 'set-group' }, h('h3', null, 'Suara'),
-                range('Volume utama', 'volMaster', 0, 1, 0.05, pct),
-                range('Musik latar', 'volBgm', 0, 1, 0.05, pct),
-                range('Efek suara', 'volSfx', 0, 1, 0.05, pct),
-                toggle('Bisukan semua suara', 'muted')),
+                range('Volume Utama', 'volMaster', 0, 1, 0.05, pct),
+                range('Musik Latar', 'volBgm', 0, 1, 0.05, pct),
+                range('Efek Suara', 'volSfx', 0, 1, 0.05, pct),
+                toggle('Bisukan Semua Suara', 'muted')),
             lobbyAudioGroup);
-        const reset = h('button', { class: 'btn btn-sm', onclick: () => { S.reset(); m.close(); openSettings({ shared }); toast('Pengaturan dikembalikan ke default'); } }, 'Kembalikan default');
+        const reset = h('button', { class: 'btn btn-sm', onclick: () => { S.reset(); m.close(); openSettings({ shared }); toast('Pengaturan kembali ke pengaturan awal.'); } }, 'Kembalikan ke Pengaturan Awal');
         const done = h('button', { class: 'btn btn-primary', onclick: () => m.close() }, 'Selesai');
         const m = openModal({ title: 'Pengaturan', body, footer: [reset, done] });
         if (shared || document.body.classList.contains('lobby')) m.root.classList.add('lobby-settings-backdrop');

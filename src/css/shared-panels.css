@@ -263,9 +263,15 @@
 }
 
 .lobby-settings-backdrop .seg button.on {
-  background: rgba(255, 193, 138, 0.18);
-  border-color: rgba(255, 193, 138, 0.52);
+  background: rgba(255, 193, 138, 0.12);
+  background-image: none;
+  border-color: rgba(255, 193, 138, 0.45);
+  border-radius: 999px;
   color: #ffe0c6;
+}
+
+.lobby-settings-backdrop .switch input:checked + span {
+  background: rgba(246, 167, 124, 0.58);
 }
 
 .lobby-settings-backdrop .switch span {

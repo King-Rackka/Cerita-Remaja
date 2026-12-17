@@ -6,7 +6,7 @@ const VNSettings = (() => {
 
     // textSpeed: indeks 0..4 -> ms per karakter
     const SPEEDS = [80, 55, 35, 15, 0];
-    const SPEED_LABELS = ['Lambat', 'Agak lambat', 'Normal', 'Cepat', 'Instan'];
+    const SPEED_LABELS = ['Lambat', 'Agak Lambat', 'Normal', 'Cepat', 'Instan'];
 
     const DEFAULTS = {
         textSpeed: 2,        // Normal
