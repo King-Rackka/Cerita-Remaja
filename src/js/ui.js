@@ -1,8 +1,3 @@
-/* =========================================================
-   VNUI — komponen UI bersama (menu & pemutar):
-   toast, modal, konfirmasi, pengaturan, slot simpan/muat, backlog.
-   Semua teks disisipkan via textContent (aman dari XSS).
-   ========================================================= */
 const VNUI = (() => {
     const ICONS = {
         menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
@@ -111,19 +106,41 @@ const VNUI = (() => {
     function openSettings({ shared = false } = {}) {
         const S = VNSettings;
         const s = () => S.get();
+        const pct = v => Math.round(v * 100) + '%';
 
         const range = (label, key, min, max, step, fmt) => {
             const val = h('span', { class: 'val' }, fmt(s()[key]));
-            const input = h('input', { type: 'range', min, max, step, value: s()[key], 'aria-label': label,
-                oninput: (e) => { const v = Number(e.target.value); S.set(key, v); val.textContent = fmt(v); },
-                onchange: () => { if (typeof VNAudio !== 'undefined') VNAudio.playSfx('click'); } });
-            return h('div', { class: 'set-row' }, h('label', null, label), val, input);
+            const input = h('input', {
+                type: 'range', min, max, step, value: s()[key], 'aria-label': label,
+                oninput: (e) => {
+                    const v = Number(e.target.value);
+                    S.set(key, v);
+                    val.textContent = fmt(v);
+                },
+                onchange: () => { if (typeof VNAudio !== 'undefined') VNAudio.playSfx('click'); }
+            });
+            const row = h('div', { class: 'set-row' }, h('label', null, label), val, input);
+            row._syncMute = (muted) => {
+                row.classList.toggle('is-disabled', muted);
+                input.disabled = muted;
+                input.value = muted ? 0 : s()[key];
+                val.textContent = muted ? '0%' : fmt(s()[key]);
+            };
+            return row;
         };
-        const toggle = (label, key) => {
-            const input = h('input', { type: 'checkbox', 'aria-label': label, onchange: (e) => S.set(key, e.target.checked) });
+
+        const toggle = (label, key, onToggle) => {
+            const input = h('input', {
+                type: 'checkbox', 'aria-label': label,
+                onchange: (e) => {
+                    S.set(key, e.target.checked);
+                    if (onToggle) onToggle(e.target.checked);
+                }
+            });
             input.checked = !!s()[key];
             return h('div', { class: 'set-row' }, h('label', null, label), h('span', { class: 'switch' }, input, h('span')));
         };
+
         const dropdown = (label, key, options) => {
             const select = h('select', { class: 'settings-select', 'aria-label': label });
             options.forEach(([text, value]) => select.append(h('option', { value: String(value) }, text)));
@@ -134,36 +151,82 @@ const VNUI = (() => {
             });
             return h('div', { class: 'set-row setting-dropdown' }, h('label', null, label), select);
         };
+
         const segment = (label, key, options) => {
             const wrap = h('span', { class: 'seg', role: 'group', 'aria-label': label });
             options.forEach(([text, value]) => {
-                const b = h('button', { type: 'button', class: s()[key] === value ? 'on' : '', onclick: () => {
-                    S.set(key, value); wrap.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on');
-                } }, text);
+                const b = h('button', {
+                    type: 'button', class: s()[key] === value ? 'on' : '',
+                    onclick: () => {
+                        S.set(key, value);
+                        wrap.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+                        b.classList.add('on');
+                    }
+                }, text);
                 wrap.append(b);
             });
             return h('div', { class: 'set-row' }, h('label', null, label), wrap);
         };
-        const pct = v => Math.round(v * 100) + '%';
 
-        const lobbyAudioGroup = window.VNLobbyAudio ? h('div', { class: 'set-group lobby-audio-settings' },
-            h('h3', null, 'Suara Lobby'),
-            (() => {
-                const input = h('input', { type: 'checkbox', 'aria-label': 'Musik lobby', onchange: e => VNLobbyAudio.setEnabled(e.target.checked) });
-                input.checked = VNLobbyAudio.isEnabled();
-                return h('div', { class: 'set-row' }, h('label', null, 'Musik Latar Lobby'), h('span', { class: 'switch' }, input, h('span')));
-            })(),
-            (() => {
-                const input = h('input', { type: 'range', min: '0', max: '100', value: String(VNLobbyAudio.getVolume() * 100), 'aria-label': 'Volume musik lobby', oninput: e => VNLobbyAudio.setVolume(Number(e.target.value) / 100) });
-                const row = h('div', { class: 'set-row lobby-volume-row' }, h('label', null, 'Volume Musik Lobby'), h('span', { class: 'val' }, Math.round(VNLobbyAudio.getVolume() * 100) + '%'), input);
-                input.addEventListener('input', () => { row.querySelector('.val').textContent = input.value + '%'; });
-                return row;
-            })(),
-            (() => {
-                const input = h('input', { type: 'checkbox', 'aria-label': 'Efek Suara Tombol', onchange: e => VNLobbyAudio.setEffectsEnabled(e.target.checked) });
-                input.checked = VNLobbyAudio.areEffectsEnabled();
-                return h('div', { class: 'set-row' }, h('label', null, 'Efek Suara Tombol'), h('span', { class: 'switch' }, input, h('span')));
-            })()) : null;
+        // Baris pengaturan suara game
+        const masterRow = range('Volume Utama', 'volMaster', 0, 1, 0.05, pct);
+        const bgmRow = range('Musik Latar', 'volBgm', 0, 1, 0.05, pct);
+        const sfxRow = range('Efek Suara', 'volSfx', 0, 1, 0.05, pct);
+        const syncGameAudioRows = (isMuted) => {
+            masterRow._syncMute(isMuted);
+            bgmRow._syncMute(isMuted);
+            sfxRow._syncMute(isMuted);
+        };
+        syncGameAudioRows(!!s().muted);
+
+        // Baris pengaturan suara lobby
+        const lobbyAudioGroup = window.VNLobbyAudio ? (() => {
+            const lobbyVolInput = h('input', {
+                type: 'range', min: '0', max: '100',
+                value: String(Math.round(VNLobbyAudio.getVolume() * 100)),
+                'aria-label': 'Volume musik lobby',
+                oninput: e => {
+                    const v = Number(e.target.value);
+                    VNLobbyAudio.setVolume(v / 100);
+                    lobbyVolVal.textContent = v + '%';
+                }
+            });
+            const lobbyVolVal = h('span', { class: 'val' }, Math.round(VNLobbyAudio.getVolume() * 100) + '%');
+            const lobbyVolRow = h('div', { class: 'set-row lobby-volume-row' },
+                h('label', null, 'Volume Musik Lobby'), lobbyVolVal, lobbyVolInput
+            );
+
+            const syncLobbyVolRow = (enabled) => {
+                lobbyVolRow.classList.toggle('is-disabled', !enabled);
+                lobbyVolInput.disabled = !enabled;
+                const currentPct = Math.round(VNLobbyAudio.getVolume() * 100);
+                lobbyVolInput.value = enabled ? String(currentPct) : '0';
+                lobbyVolVal.textContent = enabled ? currentPct + '%' : '0%';
+            };
+            syncLobbyVolRow(VNLobbyAudio.isEnabled());
+
+            const bgmLobbyInput = h('input', {
+                type: 'checkbox', 'aria-label': 'Musik lobby',
+                onchange: e => {
+                    VNLobbyAudio.setEnabled(e.target.checked);
+                    syncLobbyVolRow(e.target.checked);
+                }
+            });
+            bgmLobbyInput.checked = VNLobbyAudio.isEnabled();
+
+            const sfxLobbyInput = h('input', {
+                type: 'checkbox', 'aria-label': 'Efek Suara Tombol',
+                onchange: e => VNLobbyAudio.setEffectsEnabled(e.target.checked)
+            });
+            sfxLobbyInput.checked = VNLobbyAudio.areEffectsEnabled();
+
+            return h('div', { class: 'set-group lobby-audio-settings' },
+                h('h3', null, 'Suara Lobby'),
+                h('div', { class: 'set-row' }, h('label', null, 'Musik Latar Lobby'), h('span', { class: 'switch' }, bgmLobbyInput, h('span'))),
+                lobbyVolRow,
+                h('div', { class: 'set-row' }, h('label', null, 'Efek Suara Tombol'), h('span', { class: 'switch' }, sfxLobbyInput, h('span')))
+            );
+        })() : null;
 
         const body = h('div', null,
             h('div', { class: 'set-group' }, h('h3', null, 'Teks'),
@@ -173,12 +236,21 @@ const VNUI = (() => {
                 toggle('Lewati Teks yang Belum Dibaca', 'skipUnread'),
                 toggle('Bunyikan Efek Ketik saat Teks Muncul', 'typeBlip')),
             h('div', { class: 'set-group' }, h('h3', null, 'Suara'),
-                range('Volume Utama', 'volMaster', 0, 1, 0.05, pct),
-                range('Musik Latar', 'volBgm', 0, 1, 0.05, pct),
-                range('Efek Suara', 'volSfx', 0, 1, 0.05, pct),
-                toggle('Bisukan Semua Suara', 'muted')),
+                masterRow,
+                bgmRow,
+                sfxRow,
+                toggle('Bisukan Semua Suara', 'muted', syncGameAudioRows)),
             lobbyAudioGroup);
-        const reset = h('button', { class: 'btn btn-sm', onclick: () => { S.reset(); m.close(); openSettings({ shared }); toast('Pengaturan kembali ke pengaturan awal.'); } }, 'Kembalikan ke Pengaturan Awal');
+
+        const reset = h('button', {
+            class: 'btn btn-sm',
+            onclick: () => {
+                S.reset();
+                m.close();
+                openSettings({ shared });
+                toast('Pengaturan kembali ke pengaturan awal.');
+            }
+        }, 'Kembalikan ke Pengaturan Awal');
         const done = h('button', { class: 'btn btn-primary', onclick: () => m.close() }, 'Selesai');
         const m = openModal({ title: 'Pengaturan', body, footer: [reset, done] });
         if (shared || document.body.classList.contains('lobby')) m.root.classList.add('lobby-settings-backdrop');
