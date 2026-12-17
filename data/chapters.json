@@ -55,11 +55,14 @@
       ],
       "subtitle": "Awal yang Baru",
       "description": "Hari pertama di SMK Harapan Bangsa. Sebuah awal baru, dengan wajah-wajah baru dan cerita yang menunggu untuk dimulai.",
-      "image": "src/images/menu/login-brand.webp"
+      "image": "src/images/menu/bg-chapter/chapter-01.webp"
     },
     {
       "id": "2",
       "title": "Chapter 2",
+      "subtitle": "Jejak Langkah Berikutnya",
+      "description": "Babak baru segera hadir di SMK Harapan Bangsa.",
+      "image": "src/images/menu/bg-chapter/chapter-02.webp",
       "status": "soon",
       "episodes": []
     },

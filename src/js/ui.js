@@ -108,7 +108,7 @@ const VNUI = (() => {
     }
 
     /* ───────── pengaturan ───────── */
-    function openSettings() {
+    function openSettings({ shared = false } = {}) {
         const S = VNSettings;
         const s = () => S.get();
 
@@ -178,11 +178,78 @@ const VNUI = (() => {
                 range('Efek suara', 'volSfx', 0, 1, 0.05, pct),
                 toggle('Bisukan semua suara', 'muted')),
             lobbyAudioGroup);
-        const reset = h('button', { class: 'btn btn-sm', onclick: () => { S.reset(); m.close(); openSettings(); toast('Pengaturan dikembalikan ke default'); } }, 'Kembalikan default');
+        const reset = h('button', { class: 'btn btn-sm', onclick: () => { S.reset(); m.close(); openSettings({ shared }); toast('Pengaturan dikembalikan ke default'); } }, 'Kembalikan default');
         const done = h('button', { class: 'btn btn-primary', onclick: () => m.close() }, 'Selesai');
         const m = openModal({ title: 'Pengaturan', body, footer: [reset, done] });
-        if (document.body.classList.contains('lobby')) m.root.classList.add('lobby-settings-backdrop');
+        if (shared || document.body.classList.contains('lobby')) m.root.classList.add('lobby-settings-backdrop');
         return m;
+    }
+
+    function styleSharedPanel(modal, extraClass = '') {
+        if (modal?.root) {
+            modal.root.classList.add('lobby-styled-modal');
+            if (extraClass) modal.root.classList.add(extraClass);
+        }
+        return modal;
+    }
+
+    function openCredits() {
+        const pillar = (iconSvg, title, desc) => h('div', { class: 'credits-pillar' },
+            h('span', { class: 'credits-pillar-icon', html: iconSvg }),
+            h('strong', null, title), h('span', null, desc));
+        const body = h('div', { class: 'credits-content' },
+            h('section', { class: 'credits-hero' },
+                h('h3', { class: 'credits-script-title' }, 'Cerita Remaja'),
+                h('p', { class: 'credits-tagline' }, 'Kisah Masa Sekolah, Persahabatan, dan Pilihan Hati')),
+            h('section', { class: 'credits-story' },
+                h('span', { class: 'credits-kicker' }, 'Sinopsis Dunia Cerita'),
+                h('p', { class: 'credits-lead' }, 'Cerita Remaja mengikuti perjalanan Sandhi, seorang murid pindahan di SMK Harapan Bangsa. Di tengah suasana senja sekolah yang hangat, setiap percakapan, pertemuan baru, dan keputusan kecil perlahan merangkai arah persahabatan serta masa depannya.')),
+            h('section', { class: 'credits-pillars' },
+                pillar('<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>', 'Pilihan Bermakna', 'Setiap respons membentuk kedekatan karakter dan alur cerita yang kamu jalani.'),
+                pillar('<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>', 'Dinamika Sekolah', 'Rasakan keseharian kelas, obrolan sepulang sekolah, dan ikatan antar sahabat.'),
+                pillar('<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>', 'Nuansa Senja', 'Visual hangat dan musik latar lembut menemani tiap momen berkesan.')),
+            h('section', { class: 'credits-thanks' },
+                h('span', { class: 'credits-kicker' }, 'Untuk Kamu yang Bermain'),
+                h('p', { class: 'credits-lead' }, 'Terima kasih telah meluangkan waktu untuk menyelami kisah di SMK Harapan Bangsa. Semoga setiap babak menghadirkan kenangan hangat layaknya masa remaja yang tak terlupakan.')));
+        return styleSharedPanel(openModal({ title: 'Kredit', body }), 'lobby-credits-backdrop');
+    }
+
+    function openAccount({ onLogin } = {}) {
+        const user = typeof VNAuth !== 'undefined' ? VNAuth.getUser() : null;
+        if (!user) {
+            const modal = openModal({ title: 'Akun', body: h('div', { class: 'account-guest' },
+                h('p', null, 'Masuk atau buat akun untuk menyimpan dan menyinkronkan progress ceritamu.'),
+                h('button', { class: 'btn btn-primary', type: 'button', onclick: () => {
+                    modal.close();
+                    if (onLogin) onLogin();
+                    else location.href = document.body.classList.contains('chapter-page')
+                        ? 'index.html?auth=1&return=chapters.html'
+                        : 'index.html?auth=1';
+                } }, 'Masuk atau buat akun')) });
+            return styleSharedPanel(modal, 'lobby-account-backdrop');
+        }
+
+        const displayName = user.name || 'Pemain';
+        const avatar = h('div', { class: 'account-avatar' }, user.avatar_url
+            ? h('img', { src: user.avatar_url, alt: displayName })
+            : displayName.trim().charAt(0).toUpperCase() || 'P');
+        const sync = h('button', { class: 'btn btn-primary', type: 'button', onclick: async () => {
+            sync.disabled = true;
+            try { await VNSave.pull(); toast('Sinkronisasi progress selesai.'); }
+            finally { sync.disabled = false; }
+        } }, h('span', { html: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"/><path d="M21 21v-5h-5"/></svg>' }), h('span', null, 'Sinkronkan'));
+        const logout = h('button', { class: 'btn btn-danger', type: 'button', onclick: async () => {
+            if (await confirmDialog({ title: 'Keluar akun?', message: 'Data akun tetap tersimpan dan dapat dimuat kembali saat masuk.', okText: 'Keluar', danger: true })) {
+                await VNAuth.logout(); location.reload();
+            }
+        } }, h('span', { html: '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>' }), h('span', null, 'Keluar Akun'));
+        const body = h('div', { class: 'account-profile-wrap' },
+            h('div', { class: 'account-card' }, avatar,
+                h('div', { class: 'account-info' }, h('span', { class: 'account-badge' }, 'Akun Terhubung'),
+                    h('h3', { class: 'account-name' }, displayName), h('p', { class: 'account-email' }, user.email || '-'))),
+            h('p', { class: 'account-note' }, 'Progress permainan dan slot simpananmu tersinkronisasi otomatis ke akun ini sehingga dapat dilanjutkan kapan saja.'),
+            h('div', { class: 'account-actions' }, sync, logout));
+        return styleSharedPanel(openModal({ title: 'Profil Akun', body }), 'lobby-account-backdrop');
     }
 
     /* ───────── slot simpan / muat ───────── */
@@ -246,6 +313,6 @@ const VNUI = (() => {
         return m;
     }
 
-    return { icon, h, toast, openModal, confirmDialog, openSettings, openSlots, openBacklog, isModalOpen, onModalChange, fmtDate };
+    return { icon, h, toast, openModal, confirmDialog, openSettings, openCredits, openAccount, openSlots, openBacklog, isModalOpen, onModalChange, fmtDate };
 })();
 
