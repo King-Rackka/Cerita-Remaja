@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alat Pengembangan — Cerita Remaja</title>
+  <link rel="stylesheet" href="src/css/chapters.css">
+  <link rel="stylesheet" href="src/css/dev-tools.css">
+</head>
+<body class="chapter-page">
+  <main class="dev-shell">
+    <a class="chapter-nav" href="chapters.html">← Kembali ke Chapter</a>
+    <h1>Alat Pengembangan</h1>
+    <p id="devStatus" role="status">Memeriksa mode pengembangan…</p>
+    <form id="devForm" hidden>
+      <div class="dev-grid">
+        <label>Chapter <select id="devChapter" required></select></label>
+        <label>Episode <select id="devEpisode" required></select></label>
+      </div>
+      <label>Dasar progres
+        <select id="devBase">
+          <option value="clean">Mulai uji coba baru</option>
+          <option value="player">Salin progres pemain lokal</option>
+          <option value="test">Lanjutkan progres uji di tab ini</option>
+        </select>
+      </label>
+      <p>Progres uji tersimpan di tab ini dan tidak disinkronkan ke akun.</p>
+      <div class="dev-grid">
+        <label>Tambahan hubungan (JSON)
+          <textarea id="devRelationships" rows="4" spellcheck="false">{}</textarea>
+        </label>
+        <label>Tambahan flag (JSON)
+          <textarea id="devFlags" rows="4" spellcheck="false">{}</textarea>
+        </label>
+      </div>
+      <details>
+        <summary>Lihat progres dasar</summary>
+        <pre id="devPreview"></pre>
+      </details>
+      <div class="dev-actions">
+        <button class="chapter-start" type="submit">Mulai Uji Coba</button>
+        <button class="chapter-nav" id="devReset" type="button">Hapus Progres Uji</button>
+      </div>
+      <p id="devError" role="alert"></p>
+    </form>
+  </main>
+  <script src="src/js/story.js?v=0.3.0"></script>
+  <script src="src/js/dev-mode.js?v=0.4.0"></script>
+  <script src="src/js/dev-tools.js?v=0.4.0"></script>
+</body>
+</html>

@@ -6,8 +6,10 @@
    supaya main di beberapa perangkat tidak saling menimpa.
    ========================================================= */
 const VNSave = (() => {
-    const KEY = 'vn_data_v2';
-    const OLD_KEY = 'vn_progress';          // format lama (v1) — dimigrasi otomatis
+    const devSession = typeof VNDev !== 'undefined' && VNDev.isSession;
+    const storage = devSession ? sessionStorage : localStorage;
+    const KEY = devSession ? VNDev.storageKey : 'vn_data_v2';
+    const OLD_KEY = devSession ? 'vn_dev_legacy' : 'vn_progress';
     const MANUAL_SLOTS = ['s1', 's2', 's3'];
     const MAX_BACKLOG_SAVED = 30;
     const MAX_TEXT = 300;
@@ -22,14 +24,14 @@ const VNSave = (() => {
 
     /* ───────── storage ───────── */
     function emptyState() {
-        return { v: 2, completed: [], flags: {}, read: {}, saves: {}, lastEpisode: null, updatedAt: null, owner: null };
+        return { v: 2, completed: [], flags: {}, story: { decisions: [] }, read: {}, saves: {}, lastEpisode: null, updatedAt: null, owner: null };
     }
 
     function load() {
         try {
-            const raw = localStorage.getItem(KEY);
+            const raw = storage.getItem(KEY);
             if (raw) return Object.assign(emptyState(), JSON.parse(raw));
-            const old = JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
+            const old = JSON.parse(storage.getItem(OLD_KEY) || 'null');
             if (old) {
                 const s = emptyState();
                 s.completed = Array.isArray(old.completed) ? old.completed : [];
@@ -44,7 +46,7 @@ const VNSave = (() => {
 
     function persistNow() {
         clearTimeout(persistTimer); persistTimer = null;
-        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('Gagal menyimpan lokal:', e); }
+        try { storage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('Gagal menyimpan lokal:', e); }
     }
 
     function touch() {
@@ -73,6 +75,14 @@ const VNSave = (() => {
     function getFlag(key) { return state.flags[key]; }
     function getFlags() { return Object.assign({}, state.flags); }
     function replaceFlags(obj) { state.flags = Object.assign({}, obj || {}); touch(); }
+
+    function getStory() { return VNStory.normalize(state.story); }
+    function replaceStory(story) { state.story = VNStory.normalize(story); touch(); }
+    function applyChoice(choice) {
+        state.story = VNStory.choose(state.story, choice);
+        if (choice.flag) Object.entries(choice.flag).forEach(([key, value]) => { state.flags[key] = value; });
+        touch();
+    }
 
     /* ───────── teks sudah dibaca (untuk skip) ───────── */
     function setFor(epKey) {
@@ -113,7 +123,10 @@ const VNSave = (() => {
     // titik "Lanjutkan": autosave terbaru; kalau tak ada, awal episode terakhir
     function getContinue() {
         if (state.saves.auto) return { type: 'save', slot: 'auto', data: state.saves.auto };
-        if (state.lastEpisode) return { type: 'episode', episode: state.lastEpisode.replace('epsd_', '') };
+        if (state.lastEpisode) {
+            const position = VNStory.parseEpisodeKey(state.lastEpisode);
+            if (position) return { type: 'episode', ...position };
+        }
         return null;
     }
 
@@ -125,7 +138,7 @@ const VNSave = (() => {
     }
     function onSync(fn) { syncListeners.add(fn); fn(syncStatus, lastSyncedAt); return () => syncListeners.delete(fn); }
     function getSyncStatus() { return syncStatus; }
-    function loggedIn() { return (typeof VNAuth !== 'undefined' && VNAuth.isLoggedIn()); }
+    function loggedIn() { return !devSession && (typeof VNAuth !== 'undefined' && VNAuth.isLoggedIn()); }
 
     function exportData() {
         const { owner, ...rest } = state;      // 'owner' hanya untuk lokal
@@ -138,6 +151,7 @@ const VNSave = (() => {
         const out = emptyState();
         out.completed = Array.from(new Set([...(a.completed || []), ...(b.completed || [])]));
         out.flags = Object.assign({}, older.flags || {}, newer.flags || {});
+        out.story = VNStory.normalize(newer.story || older.story);
         const eps = new Set([...Object.keys(a.read || {}), ...Object.keys(b.read || {})]);
         eps.forEach(ep => { out.read[ep] = Array.from(new Set([...(a.read?.[ep] || []), ...(b.read?.[ep] || [])])); });
         ['auto', ...MANUAL_SLOTS].forEach(id => {
@@ -212,14 +226,14 @@ const VNSave = (() => {
     // Dipanggil saat logout: data lokal dihapus supaya tidak bocor ke akun/orang lain di perangkat ini
     function clearLocal() {
         state = emptyState(); readSets.clear();
-        try { localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); } catch (e) { /* abaikan */ }
+        try { storage.removeItem(KEY); storage.removeItem(OLD_KEY); } catch (e) { /* abaikan */ }
         setSync('guest');
     }
     function reset() { clearLocal(); }
 
     return {
         read, markComplete, isComplete, setLastEpisode, getLastEpisode,
-        setFlag, getFlag, getFlags, replaceFlags,
+        setFlag, getFlag, getFlags, replaceFlags, getStory, replaceStory, applyChoice,
         markRead, isRead,
         autosave, clearAutosave, saveSlot, getSlot, deleteSlot, listSlots, getContinue,
         pull, push, queueSync, onSync, getSyncStatus, flush, clearLocal, reset,

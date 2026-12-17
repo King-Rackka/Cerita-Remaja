@@ -1,0 +1,24 @@
+.dev-shell {
+  width: min(100% - 2rem, 760px);
+  margin: 2rem auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: rgba(38, 33, 46, .96);
+  box-shadow: 0 14px 38px #21192355;
+}
+.dev-shell h1 { margin-bottom: .4rem; }
+.dev-shell p { line-height: 1.5; color: #f2dfd6; }
+.dev-shell form:not([hidden]) { display: grid; gap: 1rem; }
+.dev-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.dev-shell label { display: grid; gap: .45rem; font-weight: 700; }
+.dev-shell select, .dev-shell textarea {
+  width: 100%; padding: .75rem; color: inherit; background: #302b39;
+  border: 1px solid var(--line); border-radius: 12px; font: inherit;
+}
+.dev-shell textarea, .dev-shell pre { font-family: monospace; }
+.dev-shell pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dev-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.dev-actions .chapter-start { border: 0; margin: 0; cursor: pointer; }
+#devError { color: #ffb5a8; }
+@media (max-width: 560px) { .dev-grid { grid-template-columns: 1fr; } }
