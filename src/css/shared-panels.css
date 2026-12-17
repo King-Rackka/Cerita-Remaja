@@ -242,13 +242,20 @@
 }
 
 .lobby-settings-backdrop .seg {
-  border-color: rgba(255, 255, 255, 0.22);
-  border-radius: 12px;
+  gap: 5px;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  overflow: visible;
+  background: rgba(255, 255, 255, 0.035);
 }
 
 .lobby-settings-backdrop .seg button {
   color: #f8e9df;
-  transition: background 0.22s ease, color 0.22s ease;
+  padding: 0.38rem 0.78rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
 }
 
 .lobby-settings-backdrop .seg button:hover:not(.on) {
@@ -256,8 +263,9 @@
 }
 
 .lobby-settings-backdrop .seg button.on {
-  background: linear-gradient(90deg, #ffd0a8, #f6a77c);
-  color: #28202a;
+  background: rgba(255, 193, 138, 0.18);
+  border-color: rgba(255, 193, 138, 0.52);
+  color: #ffe0c6;
 }
 
 .lobby-settings-backdrop .switch span {
