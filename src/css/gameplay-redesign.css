@@ -1,0 +1,41 @@
+.vn-container { align-items: flex-end; padding: 0; pointer-events: none; }
+.vn-dialog-group { max-width: none; display: block; width: 100%; transform: none; }
+.vn-dialog-group.show { transform: none; }
+.vn-portrait { position: fixed; z-index: -1; left: 17%; bottom: 0; width: min(42vw, 620px); height: 88vh; border: 0; border-radius: 0; background: transparent; overflow: visible; pointer-events: none; animation: sprite-enter .35s ease-out; }
+.vn-dialog-group.reverse .vn-portrait { left: auto; right: 17%; }
+.vn-portrait img { width: 100%; height: 100%; top: 0; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 10px 25px #0007); }
+@keyframes sprite-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.vn-bubble-col { width: min(94%, 1400px); margin: 0 auto max(2.5vh, env(safe-area-inset-bottom)); pointer-events: auto; }
+.vn-bubble, .vn-narration-box { width: 100%; min-height: clamp(125px, 20vh, 210px); padding: 1.8rem clamp(1.3rem, 3vw, 3rem) 1.2rem; border: 1px solid var(--c); border-radius: 1.2rem; background: rgba(13, 23, 42, .92); box-shadow: 0 12px 40px #0006; text-align: left; }
+.vn-bubble::before { display: none; }
+.vn-bubble-name, .vn-dialog-group.reverse .vn-bubble-name { left: 1rem; right: auto; top: -1rem; border: 1px solid var(--c); background: #19303f; padding: .35rem 1.25rem; font-size: 1rem; }
+.vn-bubble-text, .vn-bubble-text.vn-action, .vn-narration-box .vn-bubble-text { color: #fff7e9; }
+.vn-bubble-text { margin: .45rem 0; }
+.vn-cursor { background: #fff7e9; }
+.vn-next, .vn-narration-box .vn-next { color: var(--c); text-align: right; margin: 0; }
+.vn-choices { position: fixed; z-index: 30; width: min(70vw, 620px); left: 50%; bottom: 28vh; transform: translate(-50%, 20px); }
+.vn-choices.show { animation: choice-appear .25s ease forwards; }
+@keyframes choice-appear { to { opacity: 1; transform: translate(-50%, 0); } }
+.vn-choice-btn { background: rgba(17, 28, 48, .94); border-width: 1px; }
+.vn-hud { background: transparent; border: 0; padding: 0; }
+.phone-trigger { width: 50px; height: 50px; border-radius: 16px; background: #102036e8; color: white; border: 1px solid #a6e9e2; font-size: 1.3rem; cursor: pointer; }
+.phone-modal .modal { width: min(92vw, 390px); max-height: min(90dvh, 760px); border: 7px solid #172437; border-radius: 34px; background: linear-gradient(160deg, #203a4b, #0b1429 60%); box-shadow: 0 22px 65px #000a; }
+.phone-modal .modal-head { padding: 1.2rem 1.1rem .5rem; }
+.phone-modal .modal-body { padding: .7rem 1rem 1.3rem; }
+.phone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .65rem; }
+.phone-app { min-height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; border-radius: 16px; border: 1px solid #ffffff30; background: #ffffff0c; color: white; cursor: pointer; }
+.phone-app:hover, .phone-app:focus-visible { background: #ffffff22; transform: translateY(-2px); }
+.phone-app span:first-child { font-size: 1.4rem; }
+.phone-app span:last-child { font-size: .75rem; }
+.phone-copy { color: #d2dbe3; font-size: .86rem; line-height: 1.5; }
+.phone-character { display: flex; align-items: center; gap: .8rem; padding: .75rem; margin-bottom: .55rem; background: #ffffff0c; border: 1px solid #ffffff20; border-radius: 14px; }
+.phone-character img { width: 50px; height: 50px; object-fit: cover; object-position: top; border-radius: 50%; background: #294451; }
+.phone-character small { display: block; color: #c4d3d8; }
+.vn-ui-hidden .vn-dialog-group, .vn-ui-hidden .vn-hud { visibility: hidden; }
+.vn-restore { position: fixed; z-index: 100; bottom: 1rem; right: 1rem; border: 1px solid white; border-radius: 999px; padding: .7rem 1rem; color: white; background: #102036e8; }
+@media (max-width: 700px) {
+ .vn-portrait, .vn-dialog-group.reverse .vn-portrait { left: 50%; right: auto; transform: translateX(-50%); width: min(92vw, 520px); height: 78dvh; bottom: 8vh; animation: none; }
+ .vn-bubble-col { width: calc(100% - 1.3rem); margin-bottom: max(.7rem, env(safe-area-inset-bottom)); }
+ .vn-bubble, .vn-narration-box { min-height: 150px; padding: 1.35rem 1.1rem .8rem; }
+ .vn-choices { width: calc(100% - 2rem); bottom: 29vh; flex-direction: column; }
+}

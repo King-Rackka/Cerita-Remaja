@@ -199,6 +199,9 @@ const VN = (() => {
         if (step.speaker) { el.vnBubbleName.textContent = step.speaker; el.vnBubbleName.style.display = 'inline-block'; }
         else el.vnBubbleName.style.display = 'none';
         applyCharacter(step.character);
+        if (step.character && step.character.key && step.character.key !== 'sandhi') {
+            VNSave.setFlag('met_' + step.character.key, true);
+        }
         el.vnBubbleText.classList.toggle('vn-action', !!step.action);
 
         const text = step.text || '';
@@ -438,8 +441,67 @@ const VN = (() => {
         hud.log = btn('log', 'Log', 'Riwayat dialog (L)', openLog);
         hud.save = btn('save', 'Simpan', 'Simpan game', openSave);
         hud.menu = btn('menu', 'Menu', 'Menu jeda (Esc)', openPause);
-        hud.root = h('div', { class: 'vn-hud', role: 'toolbar', 'aria-label': 'Kontrol permainan' }, hud.auto, hud.skip, hud.log, hud.save, hud.menu);
+        const phone = h('button', { class: 'phone-trigger', title: 'Buka ponsel', 'aria-label': 'Buka ponsel', onclick: openPhone }, '▣');
+        hud.root = h('div', { class: 'vn-hud', role: 'toolbar', 'aria-label': 'Kontrol permainan' }, phone);
         document.body.append(hud.root);
+    }
+
+    function openPhone() {
+        if (!started || leaving || VNUI.isModalOpen()) return;
+        const characters = [
+            { id: 'yoga', name: 'Yoga', image: 'src/images/characters/Yoga/Yoga-(Senyum-SeragamSekolah).png' },
+            { id: 'zafira', name: 'Zafira', image: 'src/images/characters/Zafira/Zafira-(Senyum-SeragamSekolah).png' },
+            { id: 'keysha', name: 'Keysha', image: 'src/images/characters/Keysha/Keysha-(Senyum-SeragamSekolah).png' },
+            { id: 'siska', name: 'Siska', image: 'src/images/characters/Siska(Guru-TU)/Siska-(Senyum-SeragamGuru).png' },
+            { id: 'rizki', name: 'Rizki', image: 'src/images/characters/Rizki(Guru-BI)/Rizki-(Senyum-SeragamGuru).png' }
+        ];
+        const body = h('div');
+        const modal = VNUI.openModal({ title: 'Ponsel Sandhi', body });
+        modal.root.classList.add('phone-modal');
+        const action = fn => () => { modal.close(); setTimeout(fn, 0); };
+        function app(symbol, label, fn) {
+            return h('button', { class: 'phone-app', onclick: fn }, h('span', { 'aria-hidden': 'true' }, symbol), h('span', null, label));
+        }
+        function showCharacters(relationships) {
+            body.replaceChildren();
+            body.append(h('button', { class: 'btn btn-sm', onclick: home }, '← Kembali'));
+            body.append(h('h3', null, relationships ? 'Hubungan' : 'Kontak'));
+            const known = characters.filter(c => VNSave.getFlag('met_' + c.id));
+            if (!known.length) body.append(h('p', { class: 'phone-copy' }, 'Belum ada karakter yang dikenal dalam perjalanan ini.'));
+            known.forEach(c => {
+                const points = VNStory.score(VNSave.getStory(), c.id);
+                const status = points < -10 ? 'Renggang' : points < 10 ? 'Kenalan' : points < 25 ? 'Mulai akrab' : points < 50 ? 'Teman' : 'Dekat';
+                const img = h('img', { src: c.image, alt: '' });
+                img.onerror = () => { img.style.display = 'none'; };
+                body.append(h('div', { class: 'phone-character' }, img,
+                    h('div', null, h('strong', null, c.name), h('small', null, relationships ? status : 'Sudah dikenal'))));
+            });
+        }
+        function hideUi() {
+            document.body.classList.add('vn-ui-hidden');
+            const restore = h('button', { class: 'vn-restore', onclick: () => {
+                document.body.classList.remove('vn-ui-hidden'); restore.remove(); setPaused(false);
+            } }, 'Tampilkan dialog');
+            document.body.append(restore);
+            setPaused(true);
+        }
+        function home() {
+            body.replaceChildren(
+                h('p', { class: 'phone-copy' }, 'Pilih aplikasi untuk melanjutkan.'),
+                h('div', { class: 'phone-grid' },
+                    app('👥', 'Kontak', () => showCharacters(false)),
+                    app('♡', 'Hubungan', () => showCharacters(true)),
+                    app('💾', 'Simpan', action(openSave)),
+                    app('📂', 'Muat', action(openLoad)),
+                    app('☰', 'Riwayat', action(openLog)),
+                    app('⚙', 'Pengaturan', action(() => VNUI.openSettings())),
+                    app('▶', autoOn ? 'Auto aktif' : 'Auto', action(() => setAuto(!autoOn))),
+                    app('⏩', skipOn ? 'Skip aktif' : 'Skip', action(() => setSkip(!skipOn))),
+                    app('◉', 'Sembunyikan', action(hideUi)),
+                    app('⌂', 'Menu utama', action(goMenu))
+                ));
+        }
+        home();
     }
 
     /* ───────── input ───────── */
