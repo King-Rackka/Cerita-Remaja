@@ -1,7 +1,7 @@
 {
   "title": null,
   "subtitle": null,
-  "background": "src/images/background/background-RuangKelas-Pagi.jpg",
+  "background": "src/images/background/background-RuangKelas-Pagi.png",
   "bgm": "class",
   "start": "initial",
   "scenes": {
