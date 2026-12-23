@@ -410,7 +410,7 @@ const VN = (() => {
                 item('save', 'Simpan Game', openSave),
                 item('folder', 'Muat Game', openLoad),
                 item('log', 'Riwayat Dialog', openLog),
-                item('sliders', 'Pengaturan', () => VNUI.openSettings()),
+                item('sliders', 'Pengaturan', () => VNUI.openSettings({ shared: true })),
                 item('home', VNDev.isSession ? 'Kembali ke Alat Pengembangan' : 'Kembali ke Menu Utama', goMenu))
         });
     }
@@ -499,15 +499,20 @@ const VN = (() => {
             setPaused(true);
         }
         function home() {
+            const help = h('details', { class: 'phone-help' },
+                h('summary', null, 'Petunjuk aplikasi'),
+                h('p', null, 'Kontak dan Hubungan menampilkan karakter yang dikenal serta kedekatanmu. Simpan dan Muat mengatur progres, Riwayat membaca ulang dialog, dan Pengaturan mengatur suara serta teks.'),
+                h('p', null, 'Auto melanjutkan dialog secara otomatis. Skip melewati teks yang sudah dibaca. Sembunyikan menutup tampilan dialog sementara. Menu utama kembali ke lobby.'));
             body.replaceChildren(
-                h('p', { class: 'phone-copy' }, 'Pilih aplikasi untuk melanjutkan.'),
+                h('p', { class: 'phone-copy' }, 'Pilih aplikasi untuk melanjutkan atau buka petunjuk di bawah.'),
+                help,
                 h('div', { class: 'phone-grid' },
                     app('👥', 'Kontak', () => showCharacters(false)),
                     app('♡', 'Hubungan', () => showCharacters(true)),
                     app('💾', 'Simpan', action(openSave)),
                     app('📂', 'Muat', action(openLoad)),
                     app('☰', 'Riwayat', action(openLog)),
-                    app('⚙', 'Pengaturan', action(() => VNUI.openSettings())),
+                    app('⚙', 'Pengaturan', action(() => VNUI.openSettings({ shared: true }))),
                     app('▶', autoOn ? 'Auto aktif' : 'Auto', action(() => setAuto(!autoOn))),
                     app('⏩', skipOn ? 'Skip aktif' : 'Skip', action(() => setSkip(!skipOn))),
                     app('◉', 'Sembunyikan', action(hideUi)),

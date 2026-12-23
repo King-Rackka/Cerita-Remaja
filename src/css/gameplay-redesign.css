@@ -157,3 +157,65 @@
   .vn-choices { max-height: 38dvh; bottom: calc(100% + .6rem); }
   .vn-choice-btn { min-height: 38px; padding: .5rem .75rem; }
 }
+
+/* The choices live outside the dialogue container so they cannot be clipped. */
+.vn-choices {
+  position: fixed;
+  z-index: 35;
+  left: auto;
+  right: clamp(1.5rem, 5vw, 7rem);
+  top: 42%;
+  bottom: auto;
+  width: min(30vw, 430px);
+  max-height: 38dvh;
+  overflow-y: auto;
+  transform: translateY(-45%);
+  flex-direction: column;
+  gap: .75rem;
+}
+.vn-choices.show { animation: choice-right-in .22s ease forwards; }
+@keyframes choice-right-in {
+  from { opacity: 0; transform: translateY(-40%); }
+  to { opacity: 1; transform: translateY(-50%); }
+}
+.vn-choice-btn {
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid rgba(255, 220, 190, .8);
+  border-radius: 14px;
+  background: rgba(32, 29, 45, .95);
+  color: #fff7ed;
+  text-align: left;
+  padding: .9rem 1.2rem;
+  box-shadow: 0 8px 24px #0005;
+}
+.vn-choice-btn:hover, .vn-choice-btn:focus-visible { background: #ffcfaa; color: #251b27; }
+.vn-ui-hidden .vn-choices { visibility: hidden; }
+.phone-modal .modal {
+  background: radial-gradient(circle at 18% 5%, #3c507e, transparent 45%),
+    linear-gradient(160deg, #27365c, #17233d 70%, #211f3b);
+}
+.phone-help { margin: .4rem 0 .75rem; border: 1px solid #ffffff35; border-radius: 12px; background: #111d39a6; color: #f2f2f8; font-size: .8rem; }
+.phone-help summary { cursor: pointer; padding: .6rem .75rem; font-weight: 700; }
+.phone-help p { margin: 0; padding: 0 .75rem .65rem; line-height: 1.45; }
+@media (max-width: 700px) {
+  .vn-choices {
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: calc(max(.6rem, env(safe-area-inset-bottom)) + 31dvh);
+    width: calc(100% - 2rem);
+    max-height: 34dvh;
+    transform: translateX(-50%);
+    gap: .5rem;
+  }
+  .vn-choices.show { animation: choice-mobile-in .2s ease forwards; }
+  @keyframes choice-mobile-in {
+    from { opacity: 0; transform: translate(-50%, 8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+}
+@media (max-height: 480px) and (min-width: 701px) {
+  .vn-choices { top: 42%; max-height: 42dvh; }
+  .vn-choice-btn { min-height: 38px; padding: .5rem .8rem; }
+}

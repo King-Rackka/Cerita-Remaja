@@ -699,6 +699,29 @@ progress::-moz-progress-bar {
   }
 }
 
+/* Compact desktop layout at 100% zoom without page scrolling. */
+@media (min-width: 821px) and (min-height: 651px) {
+  html, body { height: 100%; overflow: hidden; }
+  .chapter-shell {
+    width: min(100%, 1400px);
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    padding: clamp(14px, 2.4vh, 26px) clamp(24px, 4vw, 60px);
+    gap: clamp(12px, 1.8vh, 20px);
+  }
+  .chapter-heading h1 { font-size: clamp(1.55rem, 2.2vw, 2.1rem); }
+  .chapter-layout { flex: 1 1 auto; min-height: 0; gap: clamp(18px, 2.5vw, 36px); }
+  .chapter-list { min-height: 0; gap: clamp(10px, 1.4vh, 15px); overflow-y: auto; }
+  .chapter-item { padding: 7px 12px 7px 7px; border-radius: 16px; }
+  .chapter-thumb { width: clamp(74px, 8vw, 110px); }
+  .chapter-item-text strong { font-size: clamp(.95rem, 1.2vw, 1.12rem); }
+  .chapter-preview { min-height: 0; }
+  .preview-content h2 { font-size: clamp(1.3rem, 1.8vw, 1.9rem); }
+  .preview-content > p:not(.chapter-eyebrow) { margin: .5rem 0 .8rem; }
+  .chapter-footer { flex: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition: none !important;
