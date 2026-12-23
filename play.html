@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="src/css/theme.css?v=0.2.1">
     <link rel="stylesheet" href="src/css/game.css?v=0.2.1">
     <link rel="stylesheet" href="src/css/ui.css?v=0.2.1">
+    <link rel="stylesheet" href="src/css/shared-panels.css?v=0.5.1">
+    <link rel="stylesheet" href="src/css/gameplay-redesign.css?v=3">
 </head>
 <body>
 
@@ -56,12 +58,12 @@
                     <p class="vn-bubble-text" id="vnBubbleText">
                         <span id="vnTypingText"></span><span class="vn-cursor" id="vnCursor" style="display:none;"></span>
                     </p>
-                    <div class="vn-next" id="vnNext">Klik, ketuk, atau tekan Spasi untuk lanjut...</div>
+                    <div class="vn-next" id="vnNext" aria-label="Ketuk untuk melanjutkan">▼</div>
                 </div>
-                <div id="vnChoices" class="vn-choices" style="display:none;"></div>
             </div>
         </div>
     </div>
+    <div id="vnChoices" class="vn-choices" role="group" aria-label="Pilihan cerita" style="display:none;"></div>
 
     <script src="src/js/settings.js?v=0.2.1"></script>
     <script src="src/js/audio.js?v=0.2.1"></script>
@@ -70,7 +72,7 @@
     <script src="src/js/save.js?v=0.4.0"></script>
     <script src="src/js/auth.js?v=0.2.1"></script>
     <script src="src/js/ui.js?v=0.2.1"></script>
-    <script src="src/js/engine.js?v=0.4.0"></script>
+    <script src="src/js/engine.js?v=0.5.0"></script>
     <script>
         const params = new URLSearchParams(window.location.search);
         VN.init(params.get('chapter') || '1', params.get('episode') || '1', { load: params.get('load') });
