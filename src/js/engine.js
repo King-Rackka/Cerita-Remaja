@@ -199,9 +199,6 @@ const VN = (() => {
         if (step.speaker) { el.vnBubbleName.textContent = step.speaker; el.vnBubbleName.style.display = 'inline-block'; }
         else el.vnBubbleName.style.display = 'none';
         applyCharacter(step.character);
-        if (step.character && step.character.key && step.character.key !== 'sandhi') {
-            VNSave.setFlag('met_' + step.character.key, true);
-        }
         el.vnBubbleText.classList.toggle('vn-action', !!step.action);
 
         const text = step.text || '';
@@ -441,7 +438,7 @@ const VN = (() => {
         hud.log = btn('log', 'Log', 'Riwayat dialog (L)', openLog);
         hud.save = btn('save', 'Simpan', 'Simpan game', openSave);
         hud.menu = btn('menu', 'Menu', 'Menu jeda (Esc)', openPause);
-        const phone = h('button', { class: 'phone-trigger', title: 'Buka ponsel', 'aria-label': 'Buka ponsel', onclick: openPhone }, '▣');
+        const phone = h('button', { class: 'phone-trigger', title: 'Buka ponsel', 'aria-label': 'Buka ponsel', onclick: openPhone, html: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg>' });
         hud.root = h('div', { class: 'vn-hud', role: 'toolbar', 'aria-label': 'Kontrol permainan' }, phone);
         document.body.append(hud.root);
     }
@@ -458,9 +455,25 @@ const VN = (() => {
         const body = h('div');
         const modal = VNUI.openModal({ title: 'Ponsel Sandhi', body });
         modal.root.classList.add('phone-modal');
+        modal.root.querySelector('.modal').prepend(h('div', { class: 'phone-status', 'aria-hidden': 'true' }, h('span', null, '● ● ●'), h('span', null, '▰')));
+        modal.root.querySelector('.modal').append(h('div', { class: 'phone-home-indicator', 'aria-hidden': 'true' }));
         const action = fn => () => { modal.close(); setTimeout(fn, 0); };
         function app(symbol, label, fn) {
-            return h('button', { class: 'phone-app', onclick: fn }, h('span', { 'aria-hidden': 'true' }, symbol), h('span', null, label));
+            const icons = {
+                Kontak: '<circle cx="9" cy="8" r="3"/><path d="M3 19c0-4 2-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6m2 3c2 1 3 3 3 5"/>',
+                Hubungan: '<path d="M20.8 4.8a5.5 5.5 0 0 0-7.8 0L12 5.9l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.4a5.5 5.5 0 0 0 0-7.8z"/>',
+                Simpan: '<path d="M4 3h13l3 3v15H4zM7 3v6h9V3M7 21v-8h10v8"/>',
+                Muat: '<path d="M3 6h7l2 2h9v11H3z"/>',
+                Riwayat: '<path d="M4 6h2m3 0h11M4 12h2m3 0h11M4 18h2m3 0h11"/>',
+                Pengaturan: '<circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/><circle cx="12" cy="12" r="8"/>',
+                Auto: '<path d="m8 4 12 8-12 8z"/>',
+                Skip: '<path d="m4 5 9 7-9 7zm9 0 8 7-8 7z"/>',
+                Sembunyikan: '<path d="M3 3l18 18M10 10a3 3 0 0 0 4 4M5 6C3 8 2 10 2 12c2 4 6 6 10 6 2 0 4-.5 5-1m2-2c1-1 2-2 3-3-2-4-6-6-10-6-1 0-2 0-3 .3"/>',
+                'Menu utama': '<path d="m3 11 9-8 9 8v9h-6v-6H9v6H3z"/>'
+            };
+            const baseLabel = label.startsWith('Auto') ? 'Auto' : label.startsWith('Skip') ? 'Skip' : label;
+            const graphic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[baseLabel] + '</svg>';
+            return h('button', { class: 'phone-app', onclick: fn }, h('span', { class: 'phone-app-icon', html: graphic }), h('span', null, label));
         }
         function showCharacters(relationships) {
             body.replaceChildren();

@@ -39,3 +39,51 @@
  .vn-bubble, .vn-narration-box { min-height: 150px; padding: 1.35rem 1.1rem .8rem; }
  .vn-choices { width: calc(100% - 2rem); bottom: 29vh; flex-direction: column; }
 }
+
+/* Gameplay scales with the viewport, including browser zoom and short screens. */
+.vn-portrait, .vn-dialog-group.reverse .vn-portrait {
+ left: 50%; right: auto; bottom: 0; transform: translateX(-50%);
+ width: min(58vw, 700px); height: min(90dvh, 950px); animation: none;
+}
+.vn-bubble-col { width: min(88vw, 1400px); margin-bottom: max(3dvh, env(safe-area-inset-bottom)); }
+.vn-bubble, .vn-narration-box {
+ min-height: clamp(105px, 18dvh, 190px); max-height: 35dvh; overflow-y: auto;
+ background: linear-gradient(120deg, rgba(40,31,42,.94), rgba(37,31,44,.87));
+ border: 2px solid var(--c); border-radius: 22px;
+ padding: clamp(1rem, 2.5vh, 1.8rem) clamp(1.2rem, 3vw, 3rem);
+}
+.vn-bubble-name, .vn-dialog-group.reverse .vn-bubble-name {
+ position: relative; display: inline-block; top: auto; left: auto; margin: -.8rem 0 .25rem;
+ color: white; background: color-mix(in srgb, var(--c) 60%, #18212c);
+}
+.vn-bubble-text { font-size: calc(clamp(.95rem, 1.35vw, 1.35rem) * var(--text-scale)); line-height: 1.45; }
+.vn-next { color: #fff7e9; }
+.phone-trigger { display: grid; place-items: center; background: #282438e8; border: 1px solid #f8d3ae; }
+.phone-trigger svg { width: 27px; height: 27px; fill: none; stroke: #ffe3c1; stroke-width: 1.8; }
+.phone-modal { padding: max(.5rem, env(safe-area-inset-top)) max(.5rem, env(safe-area-inset-right)) max(.5rem, env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left)); }
+.phone-modal .modal {
+ position: relative; width: min(390px, 94vw, 51dvh); height: min(760px, 94dvh);
+ max-height: 94dvh; border: clamp(5px, .6vw, 8px) solid #11121a; border-radius: clamp(25px, 4vh, 42px);
+ background: linear-gradient(180deg, rgba(34,50,89,.91) 10%, rgba(27,35,68,.87) 70%, rgba(32,32,55,.5)), url('../images/menu/login-brand.webp') center bottom / cover;
+ box-shadow: 0 0 0 2px #8c8790, 0 18px 65px #000b; overflow: hidden;
+}
+.phone-modal .modal::before { content: ''; position: absolute; z-index: 2; width: 30%; height: 13px; top: 0; left: 35%; background: #101117; border-radius: 0 0 12px 12px; }
+.phone-status { display: flex; justify-content: space-between; padding: .7rem 1.1rem 0; color: #fff; font-size: .65rem; }
+.phone-modal .modal-head { flex: 0 0 auto; padding: .5rem 1.1rem .2rem; }
+.phone-modal .modal-head h2 { font-size: clamp(1rem, 2.4vh, 1.3rem); }
+.phone-modal .modal-body { flex: 1; min-height: 0; overflow-y: auto; padding: .3rem 1rem .6rem; }
+.phone-grid { gap: clamp(.35rem, 1.1vh, .75rem); }
+.phone-app { min-width: 0; min-height: clamp(53px, 9vh, 82px); gap: .2rem; padding: .2rem; background: transparent; border-color: transparent; }
+.phone-app-icon { display: grid; place-items: center; width: clamp(32px, 5vh, 48px); height: clamp(32px, 5vh, 48px); border-radius: 13px; background: linear-gradient(145deg, #6080b6, #3a578d); box-shadow: inset 0 1px 2px #ffffff70, 0 3px 8px #0004; }
+.phone-app:nth-child(3n+1) .phone-app-icon { background: linear-gradient(145deg, #72b3a3, #39796c); }
+.phone-app:nth-child(3n+2) .phone-app-icon { background: linear-gradient(145deg, #cf86a0, #995a81); }
+.phone-app svg { width: 60%; height: 60%; }
+.phone-app span:last-child { font-size: clamp(.66rem, 1.5vh, .8rem); }
+.phone-copy { margin: .3rem 0 .7rem; }
+.phone-home-indicator { flex: 0 0 auto; width: 32%; height: 4px; margin: .4rem auto .6rem; background: #fff; border-radius: 9px; opacity: .8; }
+@media (max-width: 700px) {
+ .vn-portrait, .vn-dialog-group.reverse .vn-portrait { width: min(96vw, 530px); height: 79dvh; bottom: 0; }
+ .vn-bubble-col { width: calc(100% - 1.25rem); margin-bottom: max(.6rem, env(safe-area-inset-bottom)); }
+ .vn-bubble, .vn-narration-box { min-height: 115px; max-height: 33dvh; padding: 1rem; }
+ .vn-choices { bottom: 36dvh; max-height: 45dvh; overflow-y: auto; }
+}
